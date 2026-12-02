@@ -75,7 +75,94 @@ st.title("Urban Company: AI Discovery Engine")
 st.caption("Public customer feedback about Urban Company, tagged against the Phase 1 driver tree. "
            "All text is de-identified; usernames are never stored.")
 
-tabs = st.tabs(["Overview", "Opportunities", "Themes & drivers", "Browse posts", "Ask the data", "Method"])
+# ------------------------------------------------------------------ ask (top of page)
+with st.container(border=True):
+    st.header("💬 Ask the data")
+    n_tagged = len(tagged) if tagged is not None else len(posts)
+    st.write(f"Ask a question about what Urban Company customers say. Answers come **only** from the "
+             f"{n_tagged:,} tagged public reviews and complaints in this dataset, with the post ids they use.")
+    EXAMPLES = [
+        "Why do customers say they won't use Urban Company again?",
+        "What do people complain about with AC service?",
+        "What goes wrong with cancellations and reschedules?",
+        "Which problems show up most in 1-star reviews?",
+        "What do happy repeat customers mention?",
+    ]
+    if "question" not in st.session_state:
+        st.session_state["question"] = ""
+    st.caption("Try an example:")
+    ex_cols = st.columns(len(EXAMPLES))
+    for col, ex in zip(ex_cols, EXAMPLES):
+        if col.button(ex, width="stretch"):
+            st.session_state["question"] = ex
+    q_col, b_col = st.columns([6, 1], vertical_alignment="bottom")
+    q_col.text_input("Your question", key="question",
+                     placeholder="Type your own question, then press Enter or click Ask")
+    b_col.button("Ask", type="primary", width="stretch")  # any click/Enter reruns and answers
+    question = st.session_state["question"].strip()
+    st.caption("Answers are generated from public reviews only and may miss nuance; check the cited posts.")
+    key = groq_key()
+    if not key:
+        st.warning("The question box isn't configured yet (no GROQ_API_KEY).")
+    elif question:
+        base = tagged if tagged is not None else posts
+        stop = {"the", "and", "why", "what", "how", "for", "with", "are", "does", "uc", "urban", "company",
+                "they", "their", "them", "say", "says", "customers", "customer", "people", "top", "most", "main",
+                "reasons", "reason", "which", "who", "when", "this", "that", "from", "about", "use", "using"}
+        terms = [t for t in re.findall(r"[a-z]{3,}", question.lower()) if t not in stop]
+        q_low = question.lower()
+        wants_churn = bool(re.search(r"won'?t|never|again|stop|leave|left|quit|uninstall|switch|churn", q_low))
+        def score(row):
+            text = " ".join(str(row.get(c, "")) for c in
+                            ["text", "primary_theme", "themes", "category", "evidence_quote"]).lower()
+            s = sum(text.count(t) for t in terms)
+            if wants_churn and row.get("repeat_signal") == "will_not_use_again":
+                s += 5
+            return s
+        ranked = base.assign(_s=base.apply(score, axis=1)).sort_values(["_s", "word_count"], ascending=False)
+        ctx = ranked[ranked["_s"] > 0].head(25)  # small context keeps each question under the free-tier limits
+        if ctx.empty:
+            st.info("No posts match those words. Try rephrasing.")
+        else:
+            snippets = "\n".join(f"[{r.post_id}] ({r.source}, {str(r.date)[:10]}, rating {r.rating}) {r.text[:350]}"
+                                 for r in ctx.itertuples())
+            from groq import Groq
+            import groq as groq_errors
+            client = Groq(api_key=key, max_retries=0, timeout=45)  # fail fast, then try the next model
+            messages = [
+                {"role": "system", "content": (
+                    "You answer questions about Urban Company customer feedback using ONLY the posts given. "
+                    "Cite post ids in square brackets after each claim, e.g. [ps_abc123]. Say how many posts "
+                    "support each point. If the posts don't answer the question, say so. Never invent facts.")},
+                {"role": "user", "content": f"Question: {question}\n\nPosts:\n{snippets}"},
+            ]
+            answer, used = None, None
+            with st.spinner("Reading the posts..."):
+                for model in GROQ_MODELS:  # fall back if one model's free quota is used up
+                    try:
+                        extra = {"reasoning_effort": "low"} if model.startswith("openai/gpt-oss") else {}
+                        resp = client.chat.completions.create(model=model, temperature=0, messages=messages,
+                                                              max_completion_tokens=2000, **extra)
+                        text = re.sub(r"<think>.*?</think>", "", resp.choices[0].message.content or "",
+                                      flags=re.S).strip()
+                        if not text:  # reasoning used the whole budget: try the next model
+                            continue
+                        answer, used = text, model
+                        break
+                    except (groq_errors.RateLimitError, groq_errors.APIStatusError, groq_errors.APIConnectionError):
+                        continue
+            if answer is None:
+                st.warning("The question box has hit its free usage limit for now. Please try again in a few "
+                           "minutes; the posts it would have used are listed below.")
+            else:
+                st.markdown(answer)
+                st.caption(f"Answered by {used} from {len(ctx)} matching posts.")
+            with st.expander(f"The {len(ctx)} posts the answer could use"):
+                st.dataframe(ctx[["post_id", "source", "date", "rating", "text"]], hide_index=True,
+                             width="stretch")
+
+
+tabs = st.tabs(["Overview", "Opportunities", "Themes & drivers", "Browse posts", "Method"])
 
 # ------------------------------------------------------------------ overview
 with tabs[0]:
@@ -146,72 +233,8 @@ with tabs[3]:
     st.caption(f"{len(d):,} posts")
     st.dataframe(d[cols].head(500), width="stretch", hide_index=True)
 
-# ------------------------------------------------------------------ ask
-with tabs[4]:
-    st.write("Ask a question. The answer uses **only** the posts in this dataset and cites the post ids it used.")
-    question = st.text_input("Your question", placeholder="Why do people stop rebooking the same professional?")
-    key = groq_key()
-    if not key:
-        st.warning("The question box isn't configured yet (no GROQ_API_KEY).")
-    elif question:
-        base = tagged if tagged is not None else posts
-        stop = {"the", "and", "why", "what", "how", "for", "with", "are", "does", "uc", "urban", "company",
-                "they", "their", "them", "say", "says", "customers", "customer", "people", "top", "most", "main",
-                "reasons", "reason", "which", "who", "when", "this", "that", "from", "about", "use", "using"}
-        terms = [t for t in re.findall(r"[a-z]{3,}", question.lower()) if t not in stop]
-        q_low = question.lower()
-        wants_churn = bool(re.search(r"won'?t|never|again|stop|leave|left|quit|uninstall|switch|churn", q_low))
-        def score(row):
-            text = " ".join(str(row.get(c, "")) for c in
-                            ["text", "primary_theme", "themes", "category", "evidence_quote"]).lower()
-            s = sum(text.count(t) for t in terms)
-            if wants_churn and row.get("repeat_signal") == "will_not_use_again":
-                s += 5
-            return s
-        ranked = base.assign(_s=base.apply(score, axis=1)).sort_values(["_s", "word_count"], ascending=False)
-        ctx = ranked[ranked["_s"] > 0].head(25)  # small context keeps each question under the free-tier limits
-        if ctx.empty:
-            st.info("No posts match those words. Try rephrasing.")
-        else:
-            snippets = "\n".join(f"[{r.post_id}] ({r.source}, {str(r.date)[:10]}, rating {r.rating}) {r.text[:350]}"
-                                 for r in ctx.itertuples())
-            from groq import Groq
-            import groq as groq_errors
-            client = Groq(api_key=key, max_retries=0, timeout=45)  # fail fast, then try the next model
-            messages = [
-                {"role": "system", "content": (
-                    "You answer questions about Urban Company customer feedback using ONLY the posts given. "
-                    "Cite post ids in square brackets after each claim, e.g. [ps_abc123]. Say how many posts "
-                    "support each point. If the posts don't answer the question, say so. Never invent facts.")},
-                {"role": "user", "content": f"Question: {question}\n\nPosts:\n{snippets}"},
-            ]
-            answer, used = None, None
-            with st.spinner("Reading the posts..."):
-                for model in GROQ_MODELS:  # fall back if one model's free quota is used up
-                    try:
-                        extra = {"reasoning_effort": "low"} if model.startswith("openai/gpt-oss") else {}
-                        resp = client.chat.completions.create(model=model, temperature=0, messages=messages,
-                                                              max_completion_tokens=2000, **extra)
-                        text = re.sub(r"<think>.*?</think>", "", resp.choices[0].message.content or "",
-                                      flags=re.S).strip()
-                        if not text:  # reasoning used the whole budget: try the next model
-                            continue
-                        answer, used = text, model
-                        break
-                    except (groq_errors.RateLimitError, groq_errors.APIStatusError, groq_errors.APIConnectionError):
-                        continue
-            if answer is None:
-                st.warning("The question box has hit its free usage limit for now. Please try again in a few "
-                           "minutes; the posts it would have used are listed below.")
-            else:
-                st.markdown(answer)
-                st.caption(f"Answered by {used} from {len(ctx)} matching posts.")
-            with st.expander(f"The {len(ctx)} posts the answer could use"):
-                st.dataframe(ctx[["post_id", "source", "date", "rating", "text"]], hide_index=True,
-                             width="stretch")
-
 # ------------------------------------------------------------------ method
-with tabs[5]:
+with tabs[4]:
     st.markdown(f"""
 **Pipeline:** collect public posts → clean and de-identify → tag with an LLM against codebook
 **{cb['version']}** → correct for bias → count, compare and rank.
