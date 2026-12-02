@@ -83,7 +83,7 @@ with tabs[0]:
     c[0].metric("Posts analysed", f"{len(posts):,}")
     c[1].metric("Sources", posts["source"].nunique())
     c[2].metric("Tagged", "—" if tagged is None else f"{len(tagged):,}")
-    c[3].metric("Play Store window", "Dec 2025 – Nov 2026")
+    c[3].metric("Play Store window", "12 months", help="December 2025 to November 2026")
     src = posts.groupby("source").agg(posts=("post_id", "size"), first=("date", "min"), last=("date", "max"),
                                       median_words=("word_count", "median"))
     src.index = src.index.map(lambda s: SOURCE_LABEL.get(s, s))
@@ -177,7 +177,7 @@ with tabs[4]:
                                  for r in ctx.itertuples())
             from groq import Groq
             import groq as groq_errors
-            client = Groq(api_key=key, max_retries=1)
+            client = Groq(api_key=key, max_retries=0, timeout=45)  # fail fast, then try the next model
             messages = [
                 {"role": "system", "content": (
                     "You answer questions about Urban Company customer feedback using ONLY the posts given. "
