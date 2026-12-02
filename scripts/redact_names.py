@@ -41,7 +41,7 @@ sohail sonali sonam sonia sonu subhash sudha sudhir suman sumit sunil sunita sur
 tarun tushar uday uma umesh usha varsha varun vijay vikas vikram vimal vinay vineet vinod vipin vishal vivek
 yash yogesh zoya ramya mamta mamata shabnam shanti sapna rupali vandana jyothi lavanya madhavi padma radha
 savita sudha tara vaishali vidya nagma reshmi soni guddu raju pappu bablu munna chhotu sonal rashmi shruti
-prudvi prithvi pruthvi asif arif aslam akbar anwar javed rashid sajid shahid wasim zaheer mustafa nadeem
+prudvi prithvi pruthvi abdul afreen ahmed amarjeet ambika anand ankita anwar archana arvind ashraf aziz bablu baldev balwinder basavaraj bhagyashree chandru chhaya chintu dipika divya fahad faizan farida ganesh gayatri geetanjali golu gopi gurpreet hamid hanumanth harpreet hasan heena hemlata hina hussain indira irshad ismail jagan jaswinder jaya kabir kalpana kamini kamla kanchan kavitha khalid kuldeep kumar kusum lalitha laxmi lokesh madhuri mahesh mala malti mamta manjula manjunath manpreet mansi meenakshi minakshi mohammad mohammed mohd mohini montu murugan nagaraj namrata nandini naresh nasreen nataraj naushad navdeep naved nawaz nazia neelima nirmala paramjit parvati parveen pinki pintu poornima prabhakar prachi pratibha preeti priti priyanka radhika raghu raja rajeshwari rajni ramesh ramu ranga ranjana ranjit rashmi rehan rekha rina rita rizwan roshni rubina rukhsar rupa sadhana sadiq sakina salma sana sangita sanjana santoshi sapna sarla saroj sathish savita seema selvam senthil shabana shahnaz shakeel shakuntala shanthi sharmila sheela shilpi shiva shivani shoaib shobha shraddha shubha siva sneha sohail sonia sonu sowmya srinivas subhashini suchitra sudarshan sujata sukhwinder sulochana sumitra sunanda suresh sushila swapna tabassum tanuja tariq tinku tripti urmila urvashi usha vanita vasudha venkat venkatesh vidya vignesh vijaya vinayak yamini yusuf zarina zubair asif arif aslam akbar anwar javed rashid sajid shahid wasim zaheer mustafa nadeem
 """.split())
 
 CUE = (r"(?:professional|pro|technician|tech|beautician|therapist|stylist|expert|partner|staff|agent|executive|"
@@ -75,7 +75,11 @@ september october november december
 NAME_TOKEN = r"[A-Za-z][a-z]{2,14}"
 CUE_THEN_WORD = re.compile(rf"(?i:\b{CUE}\b)[\s,:-]+(?:(?i:mr|mrs|ms|miss)\.?\s*)?({NAME_TOKEN}(?:\s+[A-Z][a-z]{{2,14}})?)")
 STRONG_THEN_WORD = re.compile(rf"(?i:\b{STRONG_CUE}\b)\.?[\s,:-]+(?:(?i:mr|mrs|ms|miss)\.?\s*)?({NAME_TOKEN}(?:\s+[A-Z][a-z]{{2,14}})?)")
+START_NAME = re.compile(r"(?:^|[.!?]\s+)([A-Za-z][a-z]{2,14})(?=\s+(?:was|is|has|had|did|came|didi|ji|bhaiya|mam|madam|sir)\b)", re.I)
 LIST_WORD = re.compile(r"\b([A-Z][a-z]{2,14})(\s+[A-Z][a-z]{2,14})?\b")
+
+
+FESTIVAL_NEXT = re.compile(r"\s+(?:chaturthi|puja|pooja|jayanti|navami|ashtami|aarti|temple|mandir|nagar|colony|road)\b", re.I)
 
 
 def find_hits(text):
@@ -103,10 +107,16 @@ def find_hits(text):
     for m in LIST_WORD.finditer(text):
         first, second = m.group(1), (m.group(2) or "").strip()
         if first.lower() in FIRST_NAMES and first.lower() not in STOP:
+            if FESTIVAL_NEXT.match(text, m.end(1)):  # "Ganesh Chaturthi", "Lakshmi Nagar"
+                continue
             end = m.end(1)
             if second and second.lower() not in STOP:
                 end = m.end(2)
             spans.append((m.start(1), end, text[m.start(1):end]))
+    # 3) listed name in any case at text/sentence start, followed by was/is/has/did/came...
+    for m in START_NAME.finditer(text):
+        if m.group(1).lower() in FIRST_NAMES and m.group(1).lower() not in STOP:
+            spans.append((m.start(1), m.end(1), m.group(1)))
     # merge overlaps
     spans.sort()
     merged = []

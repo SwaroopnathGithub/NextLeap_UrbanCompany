@@ -58,6 +58,70 @@ def explode(df, col):
     return s[s != ""]
 
 
+COL_CFG = {  # shared column formats so default tables fit a laptop screen without sideways scrolling
+    "rank": st.column_config.NumberColumn("Rank", width=50),
+    "opportunity": st.column_config.TextColumn("Opportunity", width="large"),
+    "total": st.column_config.NumberColumn("Total /20", width=70),
+    "frequency": st.column_config.NumberColumn("Freq.", width=55, help="1-5: how often it comes up (weighted)"),
+    "impact_90d_repeat": st.column_config.NumberColumn("Impact", width=60, help="1-5: impact on 90-day repeat"),
+    "addressability": st.column_config.NumberColumn("Address.", width=70,
+                                                    help="1-5: fixable on the customer side (price/pro pay/pro management = 1)"),
+    "evidence_strength": st.column_config.NumberColumn("Evidence", width=70, help="1-5: volume and spread of evidence"),
+    "posts": st.column_config.NumberColumn("Posts", width=60),
+    "weighted_share": st.column_config.NumberColumn("Share", width=70, format="percent",
+                                                    help="Share of all posts, weighted to the real star mix"),
+    "share": st.column_config.NumberColumn("Share", width=70, format="percent"),
+    "weighted": st.column_config.NumberColumn("Weighted", width=80, format="%.0f"),
+    "text": st.column_config.TextColumn("Post (click a row for the full text)", width="large"),
+    "date": st.column_config.TextColumn("Date", width=95),
+    "source": st.column_config.TextColumn("Source", width=110),
+    "rating": st.column_config.NumberColumn("★", width=40),
+    "primary_theme": st.column_config.TextColumn("Main theme", width="medium"),
+    "category": st.column_config.TextColumn("Category", width="medium"),
+}
+
+
+def show_table(df, default_cols, key, height=None, file_name=None, selectable=False):
+    """st.dataframe with: a default column set that fits the screen, a 'Show all columns'
+    toggle, shared column widths/formats, and a CSV download. Returns the selection event."""
+    all_cols = list(df.columns)
+    show_all = st.toggle("Show all columns", key=f"{key}_all") if len(all_cols) > len(default_cols) else False
+    cols = all_cols if show_all else [c for c in default_cols if c in all_cols]
+    view = df[cols]
+    if "date" in view.columns:
+        view = view.assign(date=view["date"].astype(str).str[:10])
+    kwargs = dict(hide_index=True, width="stretch", key=key,
+                  column_config={c: COL_CFG[c] for c in cols if c in COL_CFG})
+    if height:
+        kwargs["height"] = height
+    if selectable:
+        kwargs.update(on_select="rerun", selection_mode="single-row")
+    event = st.dataframe(view, **kwargs)
+    st.download_button("Download CSV", df.to_csv(index=False).encode("utf-8"),
+                       file_name=file_name or f"{key}.csv", mime="text/csv", key=f"{key}_dl")
+    return event
+
+
+def show_post_detail(df, event):
+    """Full text and tags of the row picked in a selectable table."""
+    rows = getattr(getattr(event, "selection", None), "rows", []) if event is not None else []
+    if not rows:
+        return
+    r = df.iloc[rows[0]]
+    with st.container(border=True):
+        st.markdown(f"**{SOURCE_LABEL.get(r['source'], r['source'])} · {str(r['date'])[:10]}"
+                    + (f" · {int(r['rating'])}★" if pd.notna(r.get('rating')) else "") + f"** · `{r['post_id']}`")
+        st.write(r["text"])
+        tags = [f"**{lbl}:** {r[c]}" for c, lbl in [("category", "Category"), ("primary_theme", "Main theme"),
+                                                   ("themes", "Themes"), ("drivers", "Drivers"),
+                                                   ("something_went_wrong", "Something went wrong"),
+                                                   ("repeat_signal", "Repeat signal"),
+                                                   ("evidence_quote", "Evidence quote")]
+                if c in r.index and pd.notna(r[c]) and str(r[c])]
+        if tags:
+            st.markdown("  \n".join(tags))
+
+
 def weighted_counts(df, col, multi=False):
     d = df.copy()
     if multi:
@@ -158,8 +222,10 @@ with st.container(border=True):
                 st.markdown(answer)
                 st.caption(f"Answered by {used} from {len(ctx)} matching posts.")
             with st.expander(f"The {len(ctx)} posts the answer could use"):
-                st.dataframe(ctx[["post_id", "source", "date", "rating", "text"]], hide_index=True,
-                             width="stretch")
+                ctx_view = ctx.drop(columns=["_s"]).reset_index(drop=True)
+                ev = show_table(ctx_view, ["date", "source", "rating", "text"], key="ask_posts",
+                                file_name="ask_the_data_posts.csv", selectable=True)
+                show_post_detail(ctx_view, ev)
 
 
 tabs = st.tabs(["Overview", "Opportunities", "Themes & drivers", "Browse posts", "Method"])
@@ -175,7 +241,7 @@ with tabs[0]:
                                       median_words=("word_count", "median"))
     src.index = src.index.map(lambda s: SOURCE_LABEL.get(s, s))
     st.subheader("Sources")
-    st.dataframe(src, width="stretch")
+    st.dataframe(src, width="stretch", column_config={"median_words": st.column_config.NumberColumn("Median words", width=110)})
     ps = posts[posts["source"] == "playstore"].copy()
     ps["month"] = ps["date"].str[:7]
     st.subheader("Play Store sample by month and star band")
@@ -190,8 +256,7 @@ with tabs[1]:
                    "depends on price, pro pay or pro management, which are out of scope.")
         first = ["rank", "opportunity", "total", "frequency", "impact_90d_repeat", "addressability",
                  "evidence_strength", "posts", "weighted_share"]
-        st.dataframe(opps[[c for c in first if c in opps.columns] + [c for c in opps.columns if c not in first]],
-                     width="stretch", hide_index=True)
+        show_table(opps, first, key="opps", height=38 * (len(opps) + 1) + 3, file_name="opportunities.csv")
         seg_path = os.path.join(ROOT, "data", "analysis", "opportunity_segments.csv")
         if os.path.exists(seg_path):
             seg = pd.read_csv(seg_path)
@@ -220,14 +285,20 @@ with tabs[2]:
             d = d[d["something_went_wrong"] == wrong]
         st.caption(f"{len(d):,} posts. 'weighted' re-weights Play Store reviews to the real star mix.")
         col1, col2 = st.columns(2)
-        col1.subheader("Primary themes")
-        col1.dataframe(weighted_counts(d, "primary_theme"), width="stretch")
-        col2.subheader("Drivers")
-        col2.dataframe(weighted_counts(d, "drivers", multi=True), width="stretch")
-        col1.subheader("Category")
-        col1.dataframe(weighted_counts(d, "category"), width="stretch")
-        col2.subheader("Alternative mentioned")
-        col2.dataframe(weighted_counts(d, "alternative_mentioned"), width="stretch")
+        for col, title, field, multi in [(col1, "Primary themes", "primary_theme", False),
+                                         (col2, "Drivers", "drivers", True),
+                                         (col1, "Category", "category", False),
+                                         (col2, "Alternative mentioned", "alternative_mentioned", False)]:
+            with col:
+                st.subheader(title)
+                t = weighted_counts(d, field, multi=multi).reset_index()
+                t = t.rename(columns={"weighted_share": "share"})
+                st.dataframe(t, hide_index=True, width="stretch",
+                             column_config={field: st.column_config.TextColumn(title, width="medium"),
+                                            "posts": COL_CFG["posts"], "weighted": COL_CFG["weighted"],
+                                            "share": COL_CFG["share"]})
+                st.download_button("Download CSV", t.to_csv(index=False).encode("utf-8"),
+                                   file_name=f"{field}_counts.csv", mime="text/csv", key=f"dl_{field}")
 
 # ------------------------------------------------------------------ browse
 with tabs[3]:
@@ -243,10 +314,11 @@ with tabs[3]:
         d = d[d["source"].isin(srcs)]
     if bands:
         d = d[d["band"].astype(str).isin(bands)]
-    cols = ["post_id", "source", "date", "rating", "text"] + (
-        ["category", "primary_theme", "evidence_quote"] if tagged is not None else [])
-    st.caption(f"{len(d):,} posts")
-    st.dataframe(d[cols].head(500), width="stretch", hide_index=True)
+    default = ["date", "source", "rating", "text"] + (["primary_theme"] if tagged is not None else [])
+    st.caption(f"{len(d):,} posts (showing up to 500). Click a row to read the full post and its tags below.")
+    view = d.head(500).reset_index(drop=True)
+    ev = show_table(view, default, key="browse", height=420, file_name="posts.csv", selectable=True)
+    show_post_detail(view, ev)
 
 # ------------------------------------------------------------------ method
 with tabs[4]:
