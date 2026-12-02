@@ -192,6 +192,21 @@ with tabs[1]:
                  "evidence_strength", "posts", "weighted_share"]
         st.dataframe(opps[[c for c in first if c in opps.columns] + [c for c in opps.columns if c not in first]],
                      width="stretch", hide_index=True)
+        seg_path = os.path.join(ROOT, "data", "analysis", "opportunity_segments.csv")
+        if os.path.exists(seg_path):
+            seg = pd.read_csv(seg_path)
+            st.subheader("Where each opportunity is strongest")
+            st.caption("For each service category with 25+ tagged posts: the weighted share of its posts that raise "
+                       "the opportunity, and how that compares with all posts (e.g. 2.0x = twice as common). "
+                       "Cities are listed only when a post names one.")
+            for r in seg.itertuples():
+                with st.expander(f"{r.rank}. {r.opportunity}  ·  {r.posts} posts"):
+                    st.markdown(f"**Strongest in:** {r.strongest_categories or 'n/a'}")
+                    st.markdown(f"**Cities named:** {r.cities_named}")
+                    if isinstance(r.quotes, str) and r.quotes:
+                        st.markdown("**What customers say:**")
+                        for q in r.quotes.split(" || "):
+                            st.markdown(f"- {q}")
 
 # ------------------------------------------------------------------ themes
 with tabs[2]:

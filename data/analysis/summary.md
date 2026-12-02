@@ -62,6 +62,22 @@ Models: {'gemini-3.5-flash-lite': 1833}
 | 10 | Remind me when the next service is due | 8 | 0.0033 | 1 | 4 | 5 | 2 | 12 |
 | 11 | Overall price level | 155 | 0.0702 | 3 | 3 | 1 | 4 | 11 |
 
+## Where each opportunity is strongest (categories with 25+ posts; rate = weighted share of that category's posts raising it; Nx = vs overall)
+
+| rank | opportunity | overall_rate | strongest_categories | cities_named |
+|---|---|---|---|---|
+| 1 | Reach a human and get refunds resolved | 0.269 | native_ro_lock (52%, 1.9x); instahelp (31%, 1.1x); ac_service_repair (27%, 1.0x) | Chennai (2); Delhi (1); Visakhapatnam (1); Kolkata (1) |
+| 2 | Reliable slots: no-shows, late arrivals, cancellations | 0.225 | instahelp (43%, 1.9x); cleaning (27%, 1.2x); plumbing_electrical_carpentry (24%, 1.1x) | Bangalore (2); Raipur (1); Gurgaon (1); Delhi (1) |
+| 3 | Professional quality and safety | 0.184 | ac_service_repair (46%, 2.5x); appliance_repair (39%, 2.1x); cleaning (37%, 2.0x) | Mumbai (2); Gurgaon (2); Raipur (1); Bangalore (1) |
+| 4 | Better booking and app experience | 0.109 | instahelp (17%, 1.6x); womens_salon_spa (10%, 0.9x); cleaning (10%, 0.9x) | Mumbai (1); Bhubaneswar (1) |
+| 5 | No surprise charges | 0.104 | appliance_repair (33%, 3.2x); plumbing_electrical_carpentry (28%, 2.7x); ac_service_repair (16%, 1.6x) | Gurgaon (1); Chennai (1) |
+| 6 | Rebook my preferred professional | 0.044 | womens_salon_spa (21%, 4.8x); cleaning (9%, 1.9x); ac_service_repair (6%, 1.4x) | Hyderabad (1); Bangalore (1); Gurgaon (1) |
+| 7 | InstaHelp experience | 0.082 | instahelp (67%, 8.2x); multiple (2%, 0.2x); appliance_repair (0%, 0.0x) | Gurgaon (1); Bangalore (1); Thiruvalla (1) |
+| 8 | Native product reliability and after-sales | 0.036 | native_ro_lock (70%, 19.7x); ac_service_repair (0%, 0.0x); cleaning (0%, 0.0x) | Alwar (1) |
+| 9 | Make other services discoverable | 0.015 | plumbing_electrical_carpentry (7%, 4.9x); appliance_repair (3%, 2.2x); instahelp (3%, 1.9x) | Hoskote (1); Aligarh (1); Giuwahati (1); Eluru (1) |
+| 10 | Remind me when the next service is due | 0.003 | multiple (4%, 10.9x); instahelp (1%, 3.6x); cleaning (0%, 0.7x) | none stated |
+| 11 | Overall price level | 0.07 | appliance_repair (11%, 1.6x); plumbing_electrical_carpentry (9%, 1.2x); instahelp (7%, 0.9x) | Vijayawada (1); Bangalore (1) |
+
 ## 1-star share by month (full Play Store pull)
 
 | month | reviews_all | one_star_share_all | one_star_share_8plus_words |

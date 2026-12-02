@@ -242,12 +242,73 @@ def md_table(df, cols):
     return out
 
 
+MIN_CAT_POSTS = 25  # a category needs this many tagged posts before its rate is compared
+
+
+def opp_quotes(d, codes, n=3):
+    """Quotes from posts whose PRIMARY theme is one of the opportunity's themes, spread
+    across sources where possible, 6-25 words, fixed seed."""
+    prim = d["primary_theme"].fillna("").map(lambda t: any(t.startswith(c) for c in codes))
+    q = d[prim & d["evidence_quote"].notna()].copy()
+    q["qlen"] = q["evidence_quote"].str.split().str.len()
+    q = q[q["qlen"].between(6, 25)]
+    if q.empty:
+        return ""
+    picks = []
+    for src in ["playstore", "consumercomplaints", "appstore"]:
+        s = q[q["source"] == src]
+        if not s.empty and len(picks) < n:
+            picks.append(s.sample(1, random_state=SEED))
+    rest = q.drop(pd.concat(picks).index) if picks else q
+    if len(picks) < n and not rest.empty:
+        picks.append(rest.sample(min(n - len(picks), len(rest)), random_state=SEED))
+    s = pd.concat(picks).head(n)
+    return " || ".join(f'"{x}" [{pid}]' for x, pid in zip(s["evidence_quote"], s["post_id"]))
+
+
+def opportunity_segments(d, o):
+    """Where each opportunity is strongest: weighted rate per category (share of that
+    category's posts that raise the opportunity, vs the overall rate), cities named in
+    those posts, and 3 example quotes."""
+    cat_tot = d.groupby("category")["weight"].sum()
+    cat_n = d.groupby("category").size()
+    rows, long_rows = [], []
+    W = d["weight"].sum()
+    for _, r in o.iterrows():
+        codes = [c for name_codes in [r["themes"].split("+")] for c in name_codes]
+        m = has_theme(d, *codes)
+        overall = d.loc[m, "weight"].sum() / W
+        cat_hit = d[m].groupby("category")["weight"].sum()
+        rate = (cat_hit / cat_tot).fillna(0)
+        rate = rate[cat_n.reindex(rate.index).fillna(0) >= MIN_CAT_POSTS]
+        rate = rate[rate.index != "unclear"].sort_values(ascending=False)
+        for cat, v in rate.items():
+            long_rows.append({"id": r["id"], "opportunity": r["opportunity"], "category": cat,
+                              "category_posts": int(cat_n[cat]), "posts_with_opportunity": int((m & (d["category"] == cat)).sum()),
+                              "weighted_rate": round(v, 3), "lift_vs_overall": round(v / overall, 2) if overall else None})
+        top = [f"{c} ({v:.0%}, {v / overall:.1f}x)" for c, v in rate.head(3).items()] if overall else []
+        cities = (d.loc[m, "city"].dropna().astype(str).str.strip().str.title()
+                  .replace({"Bengaluru": "Bangalore", "Gurugram": "Gurgaon", "New Delhi": "Delhi"}))
+        city_counts = cities[cities != ""].value_counts().head(4)
+        rows.append({"rank": r["rank"], "id": r["id"], "opportunity": r["opportunity"], "posts": int(m.sum()),
+                     "overall_rate": round(overall, 3),
+                     "strongest_categories": "; ".join(top),
+                     "cities_named": "; ".join(f"{c} ({n})" for c, n in city_counts.items()) or "none stated",
+                     "posts_naming_a_city": int(cities.ne("").sum()),
+                     "quotes": opp_quotes(d, codes)})
+    seg = pd.DataFrame(rows)
+    seg.to_csv(os.path.join(OUT, "opportunity_segments.csv"), index=False)
+    pd.DataFrame(long_rows).to_csv(os.path.join(OUT, "opportunity_by_category.csv"), index=False)
+    return seg
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     d = load()
     frames = counts(d)
     h = hypotheses(d)
     o = opportunities(d)
+    seg = opportunity_segments(d, o)
     monthly, shift, nper = one_star_shift(d)
 
     th = frames["theme"]
@@ -262,6 +323,9 @@ def main():
               "## Opportunity ranking", "",
               md_table(o, ["rank", "opportunity", "posts", "weighted_share", "frequency", "impact_90d_repeat",
                            "addressability", "evidence_strength", "total"]),
+              f"## Where each opportunity is strongest (categories with {MIN_CAT_POSTS}+ posts; rate = weighted share "
+              "of that category's posts raising it; Nx = vs overall)", "",
+              md_table(seg, ["rank", "opportunity", "overall_rate", "strongest_categories", "cities_named"]),
               "## 1-star share by month (full Play Store pull)", "",
               md_table(monthly.reset_index(), ["month", "reviews_all", "one_star_share_all", "one_star_share_8plus_words"]),
               f"## What changed inside 1-star reviews (Dec-Jan vs Apr-Nov; n = {nper})", "",

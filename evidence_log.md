@@ -21,7 +21,7 @@ _Draft started 2026-12-01. Sections marked **TODO** are filled after tagging and
 - **Play Store sample:** stratified per calendar month (Dec 2025 – Nov 2026): 50 posts each at 1★, 2–4★ and 5★, only reviews with 8+ words, fixed seed. A `weight` column (true band share in the cleaned full pull ÷ band share in the sample, per month) re-weights results back to the real star mix.
 - **Long reviews skew negative:** among 8+ word reviews, 59% are 1★, against 35% across all reviews. Short 5★ reviews ("good") carry no signal and are excluded; star-weighted counts must be read as "among people who wrote something substantive".
 - **Complaints** are kept as a separate source and reported separately (complaint-heavy by design).
-- **TODO:** "nothing went wrong" theme ranking; churner subset.
+- "Nothing went wrong" posts are ranked separately from "something went wrong" posts (`data/analysis/primary_theme_by_wrong.csv`). Stated non-returners ("will not use again", 324 posts) are the proxy for churners; all of them describe a problem, so H8 cannot be tested from public reviews.
 
 ## 3. Privacy
 
@@ -36,15 +36,23 @@ _Draft started 2026-12-01. Sections marked **TODO** are filled after tagging and
 3. **iOS is barely represented** (10 posts).
 4. **Complaints skew to UC Native products** (RO purifier, smart lock) and support.
 
-## 5. Golden set — TODO
+## 5. Golden set (agreement numbers TODO)
 
 - 20 posts (`golden/golden_set.csv`), seed 20261127: 16 Play Store (6 × 1★, 5 × 2–4★, 5 × 5★), 1 App Store, 3 complaints, 2 Hinglish.
-- Human labels: **TODO** (to be done blind, before looking at `golden/golden_engine.csv`).
+- Human labels: **TODO** (to be done blind, before looking at the engine's golden tags, which are kept out of the repo).
 - Agreement on category / driver / primary theme / something_went_wrong: **TODO** (target ≥ 80% on driver and primary theme).
 
-## 6. AI corrections — TODO
+## 6. AI corrections
 
-2–3 cases where AI output was rejected or corrected, and why.
+Places where we rejected or corrected what the AI produced, and why.
+
+1. **"Didn't know UC offers it" was really "UC doesn't offer it here".** The tagger put 25 posts under T01 (didn't know UC offers the service), which is the evidence for H1. Reading them, most are requests for services UC doesn't offer in that place: "why there is no house help facility is available" [ps_3555f8bd7fb23b2e], "There is no LED TV i Installation technician available." [ps_813216d4eb9f646a]. That's coverage, not awareness. **Correction:** H1 is reported as "essentially no public evidence" even though the raw count says "weak", and the codebook v2 definition of T01 will exclude "not available in my area/category" (to become its own T24-style "coverage gap" theme).
+2. **"No reminder" was really "too many notifications".** All 3 posts tagged with driver 2c / theme T03 (prompt at the right time / no reminder: the H3 evidence) complain about promotional notifications or missing discount alerts, e.g. "Urban Company is abusing the 'Updates' notification channel to push promotional messages." [ps_206344b0e35629f8]. None is about not knowing when upkeep is due. **Correction:** H3 is reported as no public evidence, and the H3 evidence quotes are not used.
+3. **Invalid or unusable model output was caught by validation, not trusted.** Every record was checked against the codebook (allowed codes only, 1-3 themes, primary theme inside themes, evidence quote copied word for word from the post, at most 25 words).
+   - Quotes that were not verbatim, records missing from a batch, and unknown codes were rejected and the batch re-run: 41 invalid-record events across the runs. 2 posts still failed after retries and are excluded.
+   - 2 quotes over 25 words were cut to their first 25 words (still verbatim) and flagged `quote_trimmed`.
+   - 2 batches returned output that could not be parsed at all; they were split and tagged one post at a time.
+4. **Two models disagreed on fine-grained tags, so we kept one model for the whole dataset.** On the 20 golden posts, Groq (gpt-oss-120b) and Gemini (3.5 Flash-Lite) agreed on "something went wrong" 95% and category 80%, but only 50% on primary theme and 18% on drivers. Groq had tagged only the newest 3 months, so mixing models would have confounded time trends with model differences. **Correction:** all 1,833 posts were re-tagged with Gemini; Groq tags are kept only as a cross-check. Theme and driver detail is treated as provisional until the human golden labels are in.
 
 ## 7. Versions (for repeating the run)
 
