@@ -189,10 +189,14 @@ with tabs[4]:
             with st.spinner("Reading the posts..."):
                 for model in GROQ_MODELS:  # fall back if one model's free quota is used up
                     try:
-                        resp = client.chat.completions.create(model=model, temperature=0, messages=messages)
-                        answer = re.sub(r"<think>.*?</think>", "", resp.choices[0].message.content or "",
-                                        flags=re.S).strip()
-                        used = model
+                        extra = {"reasoning_effort": "low"} if model.startswith("openai/gpt-oss") else {}
+                        resp = client.chat.completions.create(model=model, temperature=0, messages=messages,
+                                                              max_completion_tokens=2000, **extra)
+                        text = re.sub(r"<think>.*?</think>", "", resp.choices[0].message.content or "",
+                                      flags=re.S).strip()
+                        if not text:  # reasoning used the whole budget: try the next model
+                            continue
+                        answer, used = text, model
                         break
                     except (groq_errors.RateLimitError, groq_errors.APIStatusError, groq_errors.APIConnectionError):
                         continue
