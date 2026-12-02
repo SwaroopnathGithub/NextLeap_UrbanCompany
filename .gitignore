@@ -9,3 +9,6 @@ data/raw/
 
 # engine tags for the golden set stay private until the human labels are done
 golden/golden_engine*.csv
+
+# local screenshots (show the hosting badge)
+data/analysis/screens/
