@@ -11,10 +11,11 @@ posts.csv (Play sample + App Store + complaints):
   name_honorific: 22
   name_signature_line: 1
   name_signoff: 5
+  person_name: 55
   phone: 1
   pincode: 4
   protected_token: 19
-  TOTAL: 61
+  TOTAL: 116
 
 playstore_full_clean.csv:
   address_field: 0
@@ -27,10 +28,11 @@ playstore_full_clean.csv:
   name_honorific: 82
   name_self_intro: 4
   name_signoff: 17
+  person_name: 209
   phone: 1
   pincode: 16
   protected_token: 0
-  TOTAL: 126
+  TOTAL: 335
 
 Row counts:
   playstore_sample: {'before': 1800, 'dropped_short': 10, 'dropped_non_english': 7, 'dropped_duplicates': 0, 'after': 1783}
@@ -38,3 +40,8 @@ Row counts:
   consumercomplaints: {'before': 44, 'dropped_short': 1, 'dropped_non_english': 0, 'dropped_duplicates': 1, 'after': 42}
   playstore_full: {'before': 21813, 'dropped_short': 11221, 'dropped_non_english': 57, 'dropped_duplicates': 2, 'after': 10533}
   cross_source_duplicates: 0
+
+Person-name pass on tagged and golden files (scripts/redact_names.py, names -> [name]):
+  data/tagged/posts_tagged_gemini.csv: 26
+  data/tagged/posts_tagged.csv: 9
+  golden/golden_set.csv: 2

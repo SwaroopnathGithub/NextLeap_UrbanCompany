@@ -17,6 +17,8 @@ from collections import Counter
 
 import pandas as pd
 
+from redact_names import redact_names
+
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAW = os.path.join(ROOT, "data", "raw")
 CLEAN = os.path.join(ROOT, "data", "clean")
@@ -177,6 +179,10 @@ def clean(df, log, stats, label):
     df = df.drop_duplicates("_k").drop_duplicates("_p")
     stats[label]["dropped_duplicates"] = n0 - len(df)
     stats[label]["after"] = len(df)
+    # person names (name list + cue words, scripts/redact_names.py) are removed AFTER the row
+    # filters, so redaction can never change which posts are kept (tags are keyed by post_id)
+    for c in ["title", "text"]:
+        df[c] = df[c].map(lambda t: redact_names(t, log))
     return df.drop(columns=["_k", "_p"])
 
 
