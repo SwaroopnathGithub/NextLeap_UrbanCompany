@@ -23,7 +23,7 @@ TAGGED = os.path.join(ROOT, "data", "tagged", "posts_tagged.csv")
 TAGGED_GEMINI = os.path.join(ROOT, "data", "tagged", "posts_tagged_gemini.csv")
 OPPS = os.path.join(ROOT, "data", "analysis", "opportunities.csv")
 CODEBOOK = os.path.join(ROOT, "codebook", "codebook.yaml")
-GROQ_MODEL = "openai/gpt-oss-120b"
+GROQ_MODELS = ["openai/gpt-oss-120b", "qwen/qwen3.8-27b", "openai/gpt-oss-20b"]  # tried in order
 SOURCE_LABEL = {"playstore": "Google Play", "appstore": "App Store", "consumercomplaints": "consumercomplaints.in"}
 
 st.set_page_config(page_title="UC Discovery Engine", layout="wide")
@@ -83,7 +83,7 @@ with tabs[0]:
     c[0].metric("Posts analysed", f"{len(posts):,}")
     c[1].metric("Sources", posts["source"].nunique())
     c[2].metric("Tagged", "—" if tagged is None else f"{len(tagged):,}")
-    c[3].metric("Date range", f"{posts['date'].min()[:7]} → {posts['date'].max()[:7]}")
+    c[3].metric("Play Store window", "Dec 2025 – Nov 2026")
     src = posts.groupby("source").agg(posts=("post_id", "size"), first=("date", "min"), last=("date", "max"),
                                       median_words=("word_count", "median"))
     src.index = src.index.map(lambda s: SOURCE_LABEL.get(s, s))
@@ -99,7 +99,12 @@ with tabs[1]:
     if opps is None:
         st.info("The opportunity ranking appears here once tagging and analysis are complete.")
     else:
-        st.dataframe(opps, width="stretch", hide_index=True)
+        st.caption("Each opportunity is scored 1-5 on four criteria (max 20). Addressability is 1 for anything that "
+                   "depends on price, pro pay or pro management, which are out of scope.")
+        first = ["rank", "opportunity", "total", "frequency", "impact_90d_repeat", "addressability",
+                 "evidence_strength", "posts", "weighted_share"]
+        st.dataframe(opps[[c for c in first if c in opps.columns] + [c for c in opps.columns if c not in first]],
+                     width="stretch", hide_index=True)
 
 # ------------------------------------------------------------------ themes
 with tabs[2]:
@@ -150,31 +155,53 @@ with tabs[4]:
         st.warning("The question box isn't configured yet (no GROQ_API_KEY).")
     elif question:
         base = tagged if tagged is not None else posts
-        terms = [t for t in re.findall(r"[a-z]{3,}", question.lower())
-                 if t not in {"the", "and", "why", "what", "how", "for", "with", "are", "does", "uc", "urban", "company"}]
+        stop = {"the", "and", "why", "what", "how", "for", "with", "are", "does", "uc", "urban", "company",
+                "they", "their", "them", "say", "says", "customers", "customer", "people", "top", "most", "main",
+                "reasons", "reason", "which", "who", "when", "this", "that", "from", "about", "use", "using"}
+        terms = [t for t in re.findall(r"[a-z]{3,}", question.lower()) if t not in stop]
+        q_low = question.lower()
+        wants_churn = bool(re.search(r"won'?t|never|again|stop|leave|left|quit|uninstall|switch|churn", q_low))
         def score(row):
-            text = f"{row['text']} {row.get('primary_theme', '')} {row.get('category', '')}".lower()
-            return sum(text.count(t) for t in terms)
-        ranked = base.assign(_s=base.apply(score, axis=1)).sort_values("_s", ascending=False)
-        ctx = ranked[ranked["_s"] > 0].head(40)
+            text = " ".join(str(row.get(c, "")) for c in
+                            ["text", "primary_theme", "themes", "category", "evidence_quote"]).lower()
+            s = sum(text.count(t) for t in terms)
+            if wants_churn and row.get("repeat_signal") == "will_not_use_again":
+                s += 5
+            return s
+        ranked = base.assign(_s=base.apply(score, axis=1)).sort_values(["_s", "word_count"], ascending=False)
+        ctx = ranked[ranked["_s"] > 0].head(25)  # small context keeps each question under the free-tier limits
         if ctx.empty:
             st.info("No posts match those words. Try rephrasing.")
         else:
-            snippets = "\n".join(f"[{r.post_id}] ({r.source}, {str(r.date)[:10]}, rating {r.rating}) {r.text[:600]}"
+            snippets = "\n".join(f"[{r.post_id}] ({r.source}, {str(r.date)[:10]}, rating {r.rating}) {r.text[:350]}"
                                  for r in ctx.itertuples())
             from groq import Groq
-            client = Groq(api_key=key)
+            import groq as groq_errors
+            client = Groq(api_key=key, max_retries=1)
+            messages = [
+                {"role": "system", "content": (
+                    "You answer questions about Urban Company customer feedback using ONLY the posts given. "
+                    "Cite post ids in square brackets after each claim, e.g. [ps_abc123]. Say how many posts "
+                    "support each point. If the posts don't answer the question, say so. Never invent facts.")},
+                {"role": "user", "content": f"Question: {question}\n\nPosts:\n{snippets}"},
+            ]
+            answer, used = None, None
             with st.spinner("Reading the posts..."):
-                resp = client.chat.completions.create(
-                    model=GROQ_MODEL, temperature=0,
-                    messages=[
-                        {"role": "system", "content": (
-                            "You answer questions about Urban Company customer feedback using ONLY the posts given. "
-                            "Cite post ids in square brackets after each claim, e.g. [ps_abc123]. Say how many posts "
-                            "support each point. If the posts don't answer the question, say so. Never invent facts.")},
-                        {"role": "user", "content": f"Question: {question}\n\nPosts:\n{snippets}"},
-                    ])
-            st.markdown(resp.choices[0].message.content)
+                for model in GROQ_MODELS:  # fall back if one model's free quota is used up
+                    try:
+                        resp = client.chat.completions.create(model=model, temperature=0, messages=messages)
+                        answer = re.sub(r"<think>.*?</think>", "", resp.choices[0].message.content or "",
+                                        flags=re.S).strip()
+                        used = model
+                        break
+                    except (groq_errors.RateLimitError, groq_errors.APIStatusError, groq_errors.APIConnectionError):
+                        continue
+            if answer is None:
+                st.warning("The question box has hit its free usage limit for now. Please try again in a few "
+                           "minutes; the posts it would have used are listed below.")
+            else:
+                st.markdown(answer)
+                st.caption(f"Answered by {used} from {len(ctx)} matching posts.")
             with st.expander(f"The {len(ctx)} posts the answer could use"):
                 st.dataframe(ctx[["post_id", "source", "date", "rating", "text"]], hide_index=True,
                              width="stretch")
