@@ -13,6 +13,8 @@ import pandas as pd
 import streamlit as st
 import yaml
 
+import qa_engine
+
 # Keep text columns as plain Python strings: some Windows machines block pyarrow's
 # compute DLL (Smart App Control), which breaks pyarrow-backed string operations.
 pd.set_option("mode.string_storage", "python")
@@ -170,62 +172,51 @@ with st.container(border=True):
         st.warning("The question box isn't configured yet (no GROQ_API_KEY).")
     elif question:
         base = tagged if tagged is not None else posts
-        stop = {"the", "and", "why", "what", "how", "for", "with", "are", "does", "uc", "urban", "company",
-                "they", "their", "them", "say", "says", "customers", "customer", "people", "top", "most", "main",
-                "reasons", "reason", "which", "who", "when", "this", "that", "from", "about", "use", "using"}
-        terms = [t for t in re.findall(r"[a-z]{3,}", question.lower()) if t not in stop]
-        q_low = question.lower()
-        wants_churn = bool(re.search(r"won'?t|never|again|stop|leave|left|quit|uninstall|switch|churn", q_low))
-        def score(row):
-            text = " ".join(str(row.get(c, "")) for c in
-                            ["text", "primary_theme", "themes", "category", "evidence_quote"]).lower()
-            s = sum(text.count(t) for t in terms)
-            if wants_churn and row.get("repeat_signal") == "will_not_use_again":
-                s += 5
-            return s
-        ranked = base.assign(_s=base.apply(score, axis=1)).sort_values(["_s", "word_count"], ascending=False)
-        ctx = ranked[ranked["_s"] > 0].head(25)  # small context keeps each question under the free-tier limits
-        if ctx.empty:
-            st.info("No posts match those words. Try rephrasing.")
+        from groq import Groq
+        import groq as groq_errors
+        client = Groq(api_key=key, max_retries=0, timeout=45)  # fail fast, then try the next model
+
+        def llm_call(messages):
+            for model in GROQ_MODELS:  # fall back if one model's free quota is used up
+                try:
+                    extra = {"reasoning_effort": "low"} if model.startswith("openai/gpt-oss") else {}
+                    resp = client.chat.completions.create(model=model, temperature=0, messages=messages,
+                                                          max_completion_tokens=1500, **extra)
+                    text = re.sub(r"<think>.*?</think>", "", resp.choices[0].message.content or "",
+                                  flags=re.S).strip()
+                    if text:  # a reasoning model can return blank: try the next one
+                        return text, model
+                except (groq_errors.RateLimitError, groq_errors.APIStatusError, groq_errors.APIConnectionError):
+                    continue
+            return None, None
+
+        with st.spinner("Counting matching posts and reading the evidence..."):
+            res = qa_engine.ask(question, base, llm_call)
+        if res["answer"] is None:
+            st.warning("The question box has hit its free usage limit for now. Please try again in a few "
+                       "minutes; the numbers and posts it would have used are below.")
         else:
-            snippets = "\n".join(f"[{r.post_id}] ({r.source}, {str(r.date)[:10]}, rating {r.rating}) {r.text[:350]}"
-                                 for r in ctx.itertuples())
-            from groq import Groq
-            import groq as groq_errors
-            client = Groq(api_key=key, max_retries=0, timeout=45)  # fail fast, then try the next model
-            messages = [
-                {"role": "system", "content": (
-                    "You answer questions about Urban Company customer feedback using ONLY the posts given. "
-                    "Cite post ids in square brackets after each claim, e.g. [ps_abc123]. Say how many posts "
-                    "support each point. If the posts don't answer the question, say so. Never invent facts.")},
-                {"role": "user", "content": f"Question: {question}\n\nPosts:\n{snippets}"},
-            ]
-            answer, used = None, None
-            with st.spinner("Reading the posts..."):
-                for model in GROQ_MODELS:  # fall back if one model's free quota is used up
-                    try:
-                        extra = {"reasoning_effort": "low"} if model.startswith("openai/gpt-oss") else {}
-                        resp = client.chat.completions.create(model=model, temperature=0, messages=messages,
-                                                              max_completion_tokens=2000, **extra)
-                        text = re.sub(r"<think>.*?</think>", "", resp.choices[0].message.content or "",
-                                      flags=re.S).strip()
-                        if not text:  # reasoning used the whole budget: try the next model
-                            continue
-                        answer, used = text, model
-                        break
-                    except (groq_errors.RateLimitError, groq_errors.APIStatusError, groq_errors.APIConnectionError):
-                        continue
-            if answer is None:
-                st.warning("The question box has hit its free usage limit for now. Please try again in a few "
-                           "minutes; the posts it would have used are listed below.")
-            else:
-                st.markdown(answer)
-                st.caption(f"Answered by {used} from {len(ctx)} matching posts.")
-            with st.expander(f"The {len(ctx)} posts the answer could use"):
-                ctx_view = ctx.drop(columns=["_s"]).reset_index(drop=True)
-                ev = show_table(ctx_view, ["date", "source", "rating", "text"], key="ask_posts",
-                                file_name="ask_the_data_posts.csv", selectable=True)
-                show_post_detail(ctx_view, ev)
+            st.markdown(res["answer"])
+            note = f"Filters: {res['filters']}. Answered by {res['model']}; numbers come from the data, not the AI."
+            if res["removed"]:
+                note += f" {len(res['removed'])} unverifiable citation(s) removed."
+            st.caption(note)
+        with st.expander("Numbers behind this answer (computed exactly from the tagged data)"):
+            st.dataframe(res["stats"], hide_index=True, width="stretch",
+                         column_config={"breakdown": st.column_config.TextColumn("Breakdown", width="medium"),
+                                        "value": st.column_config.TextColumn("Value", width="large"),
+                                        "posts": COL_CFG["posts"],
+                                        "share": st.column_config.NumberColumn("Weighted %", width=90)})
+            for name, tdf in res["tables"].items():
+                st.markdown(f"**{name}**")
+                st.dataframe(tdf, hide_index=True, width="stretch")
+        quotes = res["quotes"].drop(columns=["_bm25"], errors="ignore").reset_index(drop=True)
+        cited = quotes[quotes["post_id"].isin(res["cited"])].reset_index(drop=True)
+        with st.expander(f"Posts cited in the answer ({len(cited)}) and all {len(quotes)} posts it was given"):
+            view = pd.concat([cited, quotes[~quotes["post_id"].isin(res["cited"])]], ignore_index=True)
+            ev = show_table(view, ["date", "source", "rating", "text", "primary_theme"], key="ask_posts",
+                            file_name="ask_the_data_posts.csv", selectable=True)
+            show_post_detail(view, ev)
 
 
 tabs = st.tabs(["Overview", "Opportunities", "Themes & drivers", "Browse posts", "Method"])

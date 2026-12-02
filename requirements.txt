@@ -6,3 +6,4 @@ google-genai
 groq
 streamlit
 pyyaml
+tabulate
