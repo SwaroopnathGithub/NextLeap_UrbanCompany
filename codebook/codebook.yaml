@@ -1,0 +1,199 @@
+version: v1
+name: UC discovery engine codebook
+updated: 2026-11-27
+
+golden_rule: >
+  Only tag what the text states; never guess. If the post does not say it,
+  use the "not stated" option (unclear / not_stated / none_stated / null / empty list).
+  Judge the post as written, not what the reviewer probably meant.
+
+general_rules:
+  - One post = one record. Tag the reviewer's own experience, not hypotheticals.
+  - Star rating is context only; tag from the text (a 5-star review can still describe a problem).
+  - Hinglish posts are tagged the same way; the evidence_quote stays in the original words.
+  - 'Redaction markers such as [name], [id], [email] replace personal data; ignore them.'
+
+fields:
+  category:
+    type: one
+    description: The UC service the post is mainly about.
+    values:
+      womens_salon_spa: "Salon, waxing, facial, threading, hair, spa or makeup for women at home."
+      mens_grooming: "Haircut, shave, beard, grooming for men at home."
+      massage: "Massage / body therapy for men or women."
+      cleaning: "Home, bathroom, kitchen, sofa, carpet or full-house deep cleaning."
+      ac_service_repair: "AC servicing, gas refill, installation, repair."
+      appliance_repair: "Washing machine, fridge, TV, microwave, geyser, chimney etc. repair or install (not AC, not UC's own Native products)."
+      plumbing_electrical_carpentry: "Plumber, electrician, carpenter, small home fixes, fittings."
+      pest_control: "Cockroach, termite, bed-bug, general pest control."
+      painting_revamp: "Wall painting, polishing, waterproofing, home revamp."
+      native_ro_lock: "UC's own Native products: RO water purifier, smart lock; their install/service."
+      instahelp: "InstaHelp / quick house-help / maid-on-demand service."
+      multiple: "Clearly about two or more categories with no single main one."
+      unclear: "No service is named or implied (e.g. only about the app, refunds, support)."
+
+  drivers:
+    type: list
+    description: >
+      Phase 1 driver tree for repeat / cross-category use (need arises -> UC considered
+      -> UC chosen -> booking completes). Tag every driver the text gives evidence on,
+      positive or negative. Empty list if none.
+    values:
+      1a_same_category_need_due:
+        definition: "A recurring need in the same category comes due again (next haircut, next AC service)."
+        example: "Book my monthly waxing here every time."
+      1b_other_home_need_arises:
+        definition: "A different home need appears that UC could serve."
+        example: "After the cleaning I also needed a plumber."
+      1c_need_noticed_acted_on:
+        definition: "The user notices the need and actually acts on it now (or says they put it off)."
+        example: "Kept postponing the AC service till it stopped cooling."
+      2a_knows_uc_offers_it:
+        definition: "Awareness (or lack of it) that UC offers this service."
+        example: "Didn't know Urban Company does pest control too."
+      2b_uc_comes_to_mind_first:
+        definition: "UC is (or is not) the first option thought of for the need."
+        example: "Whenever anything breaks, I open UC first."
+      2c_prompt_at_right_time:
+        definition: "A reminder, notification or offer arrives (or doesn't) when the need exists."
+        example: "Got a reminder for AC service just before summer."
+      3a_trust_carried_over:
+        definition: "Trust from past UC experience carries (or fails to carry) into this booking."
+        example: "Salon was great so I trusted them for cleaning."
+      3b_feels_right_for_job_size:
+        definition: "Whether UC feels appropriate for the size of the job (too small / too big for the app)."
+        example: "For changing one tap, calling the app feels too much."
+      3c_price_perception:
+        definition: "Price judged fair, cheap, or too high vs alternatives."
+        example: "Same job costs half with the local electrician."
+      3d_bypass_to_same_pro:
+        definition: "User contacts the UC professional directly, outside the app."
+        example: "Now I call the same beautician directly."
+      4a_booking_completes_qualifies:
+        definition: "Booking goes through and the job is done to standard (or fails: no-show, cancel, poor work)."
+        example: "Booked, professional came on time, job done well."
+
+  themes:
+    type: list (max 3)
+    description: Specific topics in the post. Pick up to 3, most important first.
+  primary_theme:
+    type: one
+    description: The single most important theme; must also appear in themes.
+  theme_values:
+    T01_didnt_know_uc_offers_it:
+      definition: "User was unaware UC offers a service."
+      example: "Had no idea UC did RO servicing."
+    T02_defaults_to_local_provider:
+      definition: "User habitually uses a local person/shop instead of UC."
+      example: "For plumbing I just call our society plumber."
+    T03_forgot_or_no_reminder:
+      definition: "Forgot to rebook or wanted a reminder that never came."
+      example: "Wish the app reminded me when service is due."
+    T04_bypasses_uc_to_same_pro:
+      definition: "Books the same UC professional directly, off-platform."
+      example: "She gave me her number, now I book her directly."
+    T05_cant_rebook_preferred_pro:
+      definition: "Wants the same professional again but the app does not allow / assigns someone else."
+      example: "Every time I get a new professional, can't rebook mine."
+    T06_seasonal_need:
+      definition: "Need driven by season (summer AC, monsoon pests, winter geyser)."
+      example: "Booked AC service as summer started."
+    T07_event_or_festival_trigger:
+      definition: "Need driven by an event: wedding, Diwali, guests, moving house."
+      example: "Deep cleaning before Diwali."
+    T08_urgent_breakdown:
+      definition: "Something broke and needed fixing fast."
+      example: "Water leaking at night, needed a plumber urgently."
+    T09_small_job_not_worth_app:
+      definition: "Job seen as too small for UC (minimum charge, visit fee, effort)."
+      example: "Visiting charge more than the actual fix."
+    T10_price_too_high:
+      definition: "Overall price felt too high or rising."
+      example: "Prices have doubled in a year."
+    T11_extra_or_hidden_charges:
+      definition: "Charges added beyond what was shown (parts, extra fees, upsell)."
+      example: "Quoted 499 but charged 1800 for parts."
+    T12_pro_quality_issue:
+      definition: "Professional's work, skill, behaviour or hygiene was poor."
+      example: "Facial was rushed and left marks."
+    T13_pro_late_or_no_show:
+      definition: "Professional came late or did not come."
+      example: "Waited 3 hours, nobody showed up."
+    T14_cancellation_or_reschedule:
+      definition: "Booking cancelled or rescheduled by UC/pro, or cancellation fee problems."
+      example: "They cancelled my slot an hour before."
+    T15_support_unreachable:
+      definition: "Can't reach a human / support unhelpful / only bot."
+      example: "No call option, the chatbot keeps looping."
+    T16_refund_problem:
+      definition: "Refund delayed, denied or partial."
+      example: "Still waiting for my refund after 3 weeks."
+    T17_native_product_defect:
+      definition: "UC Native product (RO, smart lock) faulty or poorly supported."
+      example: "Native RO stopped working within a month."
+    T18_trust_or_safety:
+      definition: "Concerns about safety, theft, damage, fraud or misbehaviour."
+      example: "Technician damaged my wall and denied it."
+    T19_loyal_to_a_pro_positive:
+      definition: "Praise for / attachment to a specific professional."
+      example: "Priya is the best, I always want her."
+    T20_satisfied_no_further_need:
+      definition: "Happy with the service; no complaint or further need stated."
+      example: "Very good service, on time and clean."
+    T21_instahelp_experience:
+      definition: "Experience with InstaHelp / quick house help."
+      example: "InstaHelp maid came in 15 minutes."
+    T22_app_or_booking_ux:
+      definition: "App, slot availability, payment or booking flow issues/praise."
+      example: "No slots available for the next 3 days."
+    T23_switched_to_other_app:
+      definition: "Moved to or compares with another app/platform."
+      example: "Shifted to Snabbit for maid service."
+    T24_other:
+      definition: "None of the above; add a description of up to 5 words in theme_other_description."
+      example: "Wants service in more cities."
+
+  theme_other_description:
+    type: text (max 5 words)
+    description: Required only when T24_other is used; else null.
+
+  something_went_wrong:
+    type: one
+    values:
+      "yes": "The post describes a failure or problem in this experience."
+      "no": "The post describes the experience as fine."
+      unclear: "Cannot tell from the text."
+
+  repeat_signal:
+    type: one
+    values:
+      loyal_repeat: "States they use UC regularly / have for a long time."
+      rebooked_uc: "States they booked UC again (this or another service)."
+      will_not_use_again: "States they will stop using UC / uninstall."
+      intends_bypass: "States they will go to the pro directly instead of the app."
+      not_stated: "No repeat intent stated."
+
+  alternative_mentioned:
+    type: one
+    values:
+      local_provider: "Local plumber/electrician/salon/shop."
+      uc_pro_directly: "The same UC professional, off-app."
+      friends_neighbours_whatsapp: "Referral via friends, neighbours, society/WhatsApp groups."
+      brand_service_centre: "Brand's own service (e.g. LG, Daikin, Kent)."
+      other_app: "Another app (Snabbit, Pronto, Yes Madam, Housejoy, Justdial etc.)."
+      diy_or_house_help: "Did it themselves or their maid/house help did it."
+      none_stated: "No alternative mentioned."
+
+  city:
+    type: text or null
+    description: City only if explicitly named. Never infer from language or locality style.
+  household_cue:
+    type: text or null
+    description: Household detail only if explicitly stated (e.g. "working couple", "elderly parents", "new baby", "tenant").
+  acquisition_channel:
+    type: text or null
+    description: How they first came to UC only if stated (e.g. "friend referral", "Instagram ad").
+
+  evidence_quote:
+    type: text
+    description: Up to 25 words copied verbatim from the post that best supports primary_theme.

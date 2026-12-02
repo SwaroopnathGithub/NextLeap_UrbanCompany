@@ -1,0 +1,11 @@
+# secrets and local environment
+.env
+.venv/
+__pycache__/
+*.pyc
+
+# raw scraped data: may still contain personal names; only cleaned, de-identified data is published
+data/raw/
+
+# engine tags for the golden set stay private until the human labels are done
+golden/golden_engine*.csv

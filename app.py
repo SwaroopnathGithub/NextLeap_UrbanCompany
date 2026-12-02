@@ -1,0 +1,193 @@
+"""UC AI Discovery Engine: public page for mentors.
+
+Run locally:  streamlit run app.py
+Works on data/clean/posts.csv alone. Theme, driver and opportunity views switch on
+automatically once data/tagged/posts_tagged.csv exists. The question box needs
+GROQ_API_KEY (from .env locally, or Streamlit secrets when deployed).
+"""
+import os
+import re
+from collections import Counter
+
+import pandas as pd
+import streamlit as st
+import yaml
+
+# Keep text columns as plain Python strings: some Windows machines block pyarrow's
+# compute DLL (Smart App Control), which breaks pyarrow-backed string operations.
+pd.set_option("mode.string_storage", "python")
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+POSTS = os.path.join(ROOT, "data", "clean", "posts.csv")
+TAGGED = os.path.join(ROOT, "data", "tagged", "posts_tagged.csv")
+TAGGED_GEMINI = os.path.join(ROOT, "data", "tagged", "posts_tagged_gemini.csv")
+OPPS = os.path.join(ROOT, "data", "analysis", "opportunities.csv")
+CODEBOOK = os.path.join(ROOT, "codebook", "codebook.yaml")
+GROQ_MODEL = "openai/gpt-oss-120b"
+SOURCE_LABEL = {"playstore": "Google Play", "appstore": "App Store", "consumercomplaints": "consumercomplaints.in"}
+
+st.set_page_config(page_title="UC Discovery Engine", layout="wide")
+
+
+@st.cache_data
+def load():
+    posts = pd.read_csv(POSTS)
+    tagged = None
+    parts = [pd.read_csv(p) for p in (TAGGED_GEMINI,) if os.path.exists(p)]  # single model (Gemini)
+    if parts:
+        t = pd.concat(parts, ignore_index=True)
+        t = t[t["valid"].astype(str) == "True"].drop_duplicates("post_id", keep="first")
+        tagged = posts.merge(t, on="post_id", how="inner")
+    opps = pd.read_csv(OPPS) if os.path.exists(OPPS) else None
+    with open(CODEBOOK, encoding="utf-8") as f:
+        cb = yaml.safe_load(f)
+    return posts, tagged, opps, cb
+
+
+def groq_key():
+    try:
+        return st.secrets["GROQ_API_KEY"]
+    except Exception:
+        from dotenv import load_dotenv
+        load_dotenv(os.path.join(ROOT, ".env"))
+        return os.getenv("GROQ_API_KEY")
+
+
+def explode(df, col):
+    s = df[col].fillna("").str.split(";").explode().str.strip()
+    return s[s != ""]
+
+
+def weighted_counts(df, col, multi=False):
+    d = df.copy()
+    if multi:
+        d = d.assign(**{col: d[col].fillna("").str.split(";")}).explode(col)
+        d[col] = d[col].str.strip()
+        d = d[d[col] != ""]
+    out = d.groupby(col).agg(posts=("post_id", "nunique"), weighted=("weight", "sum"))
+    out["weighted_share"] = (out["weighted"] / df["weight"].sum()).round(3)
+    return out.sort_values("weighted", ascending=False)
+
+
+posts, tagged, opps, cb = load()
+
+st.title("Urban Company: AI Discovery Engine")
+st.caption("Public customer feedback about Urban Company, tagged against the Phase 1 driver tree. "
+           "All text is de-identified; usernames are never stored.")
+
+tabs = st.tabs(["Overview", "Opportunities", "Themes & drivers", "Browse posts", "Ask the data", "Method"])
+
+# ------------------------------------------------------------------ overview
+with tabs[0]:
+    c = st.columns(4)
+    c[0].metric("Posts analysed", f"{len(posts):,}")
+    c[1].metric("Sources", posts["source"].nunique())
+    c[2].metric("Tagged", "—" if tagged is None else f"{len(tagged):,}")
+    c[3].metric("Date range", f"{posts['date'].min()[:7]} → {posts['date'].max()[:7]}")
+    src = posts.groupby("source").agg(posts=("post_id", "size"), first=("date", "min"), last=("date", "max"),
+                                      median_words=("word_count", "median"))
+    src.index = src.index.map(lambda s: SOURCE_LABEL.get(s, s))
+    st.subheader("Sources")
+    st.dataframe(src, width="stretch")
+    ps = posts[posts["source"] == "playstore"].copy()
+    ps["month"] = ps["date"].str[:7]
+    st.subheader("Play Store sample by month and star band")
+    st.bar_chart(ps.pivot_table(index="month", columns="band", values="post_id", aggfunc="count"))
+
+# ------------------------------------------------------------------ opportunities
+with tabs[1]:
+    if opps is None:
+        st.info("The opportunity ranking appears here once tagging and analysis are complete.")
+    else:
+        st.dataframe(opps, width="stretch", hide_index=True)
+
+# ------------------------------------------------------------------ themes
+with tabs[2]:
+    if tagged is None:
+        st.info("Theme and driver counts appear here once posts are tagged.")
+    else:
+        source = st.multiselect("Sources", sorted(tagged["source"].unique()), default=sorted(tagged["source"].unique()))
+        wrong = st.radio("Posts where something went wrong?", ["all", "yes", "no"], horizontal=True)
+        d = tagged[tagged["source"].isin(source)]
+        if wrong != "all":
+            d = d[d["something_went_wrong"] == wrong]
+        st.caption(f"{len(d):,} posts. 'weighted' re-weights Play Store reviews to the real star mix.")
+        col1, col2 = st.columns(2)
+        col1.subheader("Primary themes")
+        col1.dataframe(weighted_counts(d, "primary_theme"), width="stretch")
+        col2.subheader("Drivers")
+        col2.dataframe(weighted_counts(d, "drivers", multi=True), width="stretch")
+        col1.subheader("Category")
+        col1.dataframe(weighted_counts(d, "category"), width="stretch")
+        col2.subheader("Alternative mentioned")
+        col2.dataframe(weighted_counts(d, "alternative_mentioned"), width="stretch")
+
+# ------------------------------------------------------------------ browse
+with tabs[3]:
+    base = tagged if tagged is not None else posts
+    q = st.text_input("Search text")
+    f1, f2 = st.columns(2)
+    srcs = f1.multiselect("Source", sorted(base["source"].unique()))
+    bands = f2.multiselect("Star band", [b for b in ["1", "2-4", "5"] if b in set(base["band"].astype(str))])
+    d = base
+    if q:
+        d = d[d["text"].str.contains(q, case=False, na=False)]
+    if srcs:
+        d = d[d["source"].isin(srcs)]
+    if bands:
+        d = d[d["band"].astype(str).isin(bands)]
+    cols = ["post_id", "source", "date", "rating", "text"] + (
+        ["category", "primary_theme", "evidence_quote"] if tagged is not None else [])
+    st.caption(f"{len(d):,} posts")
+    st.dataframe(d[cols].head(500), width="stretch", hide_index=True)
+
+# ------------------------------------------------------------------ ask
+with tabs[4]:
+    st.write("Ask a question. The answer uses **only** the posts in this dataset and cites the post ids it used.")
+    question = st.text_input("Your question", placeholder="Why do people stop rebooking the same professional?")
+    key = groq_key()
+    if not key:
+        st.warning("The question box isn't configured yet (no GROQ_API_KEY).")
+    elif question:
+        base = tagged if tagged is not None else posts
+        terms = [t for t in re.findall(r"[a-z]{3,}", question.lower())
+                 if t not in {"the", "and", "why", "what", "how", "for", "with", "are", "does", "uc", "urban", "company"}]
+        def score(row):
+            text = f"{row['text']} {row.get('primary_theme', '')} {row.get('category', '')}".lower()
+            return sum(text.count(t) for t in terms)
+        ranked = base.assign(_s=base.apply(score, axis=1)).sort_values("_s", ascending=False)
+        ctx = ranked[ranked["_s"] > 0].head(40)
+        if ctx.empty:
+            st.info("No posts match those words. Try rephrasing.")
+        else:
+            snippets = "\n".join(f"[{r.post_id}] ({r.source}, {str(r.date)[:10]}, rating {r.rating}) {r.text[:600]}"
+                                 for r in ctx.itertuples())
+            from groq import Groq
+            client = Groq(api_key=key)
+            with st.spinner("Reading the posts..."):
+                resp = client.chat.completions.create(
+                    model=GROQ_MODEL, temperature=0,
+                    messages=[
+                        {"role": "system", "content": (
+                            "You answer questions about Urban Company customer feedback using ONLY the posts given. "
+                            "Cite post ids in square brackets after each claim, e.g. [ps_abc123]. Say how many posts "
+                            "support each point. If the posts don't answer the question, say so. Never invent facts.")},
+                        {"role": "user", "content": f"Question: {question}\n\nPosts:\n{snippets}"},
+                    ])
+            st.markdown(resp.choices[0].message.content)
+            with st.expander(f"The {len(ctx)} posts the answer could use"):
+                st.dataframe(ctx[["post_id", "source", "date", "rating", "text"]], hide_index=True,
+                             width="stretch")
+
+# ------------------------------------------------------------------ method
+with tabs[5]:
+    st.markdown(f"""
+**Pipeline:** collect public posts → clean and de-identify → tag with an LLM against codebook
+**{cb['version']}** → correct for bias → count, compare and rank.
+
+**Rule given to the tagger:** {cb['golden_rule'].strip()}
+
+**Bias corrections:** the Play Store sample takes 50 reviews per star band per month; a `weight` restores the real star
+mix. Complaints are reported separately. Reddit, YouTube and Trustpilot were not used (blocked or out of scope),
+so evidence on alternatives to UC is thin. See the Evidence Log for details.
+""")
