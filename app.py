@@ -81,20 +81,20 @@ with st.container(border=True):
     n_tagged = len(tagged) if tagged is not None else len(posts)
     st.write(f"Ask a question about what Urban Company customers say. Answers come **only** from the "
              f"{n_tagged:,} tagged public reviews and complaints in this dataset, with the post ids they use.")
-    EXAMPLES = [
-        "Why do customers say they won't use Urban Company again?",
-        "What do people complain about with AC service?",
-        "What goes wrong with cancellations and reschedules?",
-        "Which problems show up most in 1-star reviews?",
-        "What do happy repeat customers mention?",
-    ]
+    EXAMPLES = {  # short button label -> full question
+        "Why won't they use UC again?": "Why do customers say they won't use Urban Company again?",
+        "AC service complaints": "What do people complain about with AC service?",
+        "Cancellations & reschedules": "What goes wrong with cancellations and reschedules?",
+        "Top 1-star problems": "Which problems show up most in 1-star reviews?",
+        "What happy customers say": "What do happy repeat customers mention?",
+    }
     if "question" not in st.session_state:
         st.session_state["question"] = ""
     st.caption("Try an example:")
     ex_cols = st.columns(len(EXAMPLES))
-    for col, ex in zip(ex_cols, EXAMPLES):
-        if col.button(ex, width="stretch"):
-            st.session_state["question"] = ex
+    for col, (label, full_q) in zip(ex_cols, EXAMPLES.items()):
+        if col.button(label, width="stretch", help=full_q):
+            st.session_state["question"] = full_q
     q_col, b_col = st.columns([6, 1], vertical_alignment="bottom")
     q_col.text_input("Your question", key="question",
                      placeholder="Type your own question, then press Enter or click Ask")
