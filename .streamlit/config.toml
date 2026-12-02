@@ -1,0 +1,10 @@
+[client]
+# hide developer menus; viewers only see the app
+toolbarMode = "minimal"
+showErrorDetails = false
+
+[server]
+headless = true
+
+[browser]
+gatherUsageStats = false
