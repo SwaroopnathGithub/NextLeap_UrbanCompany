@@ -51,3 +51,13 @@ Person-name pass (scripts/redact_names.py), names replaced with [name]:
   golden/golden_engine_groq.csv: 0
   golden/golden_engine_gemini_p1.csv: 0
 Cumulative person-name redactions on tagged/golden copies (two passes): posts_tagged_gemini.csv 30, posts_tagged.csv 11, golden_set.csv 2
+
+Person-name pass (scripts/redact_names.py), names replaced with [name]:
+  data/clean/posts.csv: 1
+  data/clean/playstore_full_clean.csv: 1
+  data/tagged/posts_tagged_gemini.csv: 1
+  data/tagged/posts_tagged.csv: 0
+  golden/golden_set.csv: 0
+  golden/golden_engine_gemini.csv: 0
+  golden/golden_engine_groq.csv: 0
+  golden/golden_engine_gemini_p1.csv: 0

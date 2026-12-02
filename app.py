@@ -219,6 +219,50 @@ with st.container(border=True):
             show_post_detail(view, ev)
 
 
+# ------------------------------------------------------------------ the brief's 8 questions
+BRIEF = os.path.join(ROOT, "data", "analysis", "brief_answers.json")
+STRENGTH_BADGE = {  # symbol + text so it never relies on colour alone
+    "Strong": "●●● Strong evidence", "Moderate": "●●○ Moderate evidence", "Thin": "●○○ Thin evidence",
+    "No public evidence": "○○○ No public evidence",
+}
+
+
+def strength_label(s):
+    out = []
+    for part in s.split("·"):
+        part = part.strip()
+        level = part.split("(")[0].strip()
+        scope = part[len(level):].strip()
+        badge = STRENGTH_BADGE.get(level, part)
+        out.append(f"{badge} {scope}".strip() if level in STRENGTH_BADGE else part)
+    return "  ·  ".join(out)
+
+
+def ask_followup(q):
+    st.session_state["question"] = q
+
+
+if os.path.exists(BRIEF):
+    import json
+    with open(BRIEF, encoding="utf-8") as f:
+        brief = json.load(f)
+    st.header("What the data says: the brief's 8 questions")
+    st.caption(f"Answered from {brief['meta']['posts']:,} tagged public reviews and complaints. "
+               f"{brief['meta']['bias_note']} Every number is computed from the data; quotes are verbatim.")
+    cols = st.columns(2)
+    for i, a in enumerate(brief["answers"]):
+        with cols[i % 2].container(border=True):
+            st.markdown(f"**{a['id']}. {a['question']}**")
+            st.caption(strength_label(a["strength"]))
+            st.write(a["headline"])
+            with st.expander("Numbers, customer quotes and what interviews must add"):
+                st.markdown("\n".join(f"- {x}" for x in a["numbers"]))
+                for q in a["quotes"]:
+                    st.markdown(f"> \"{q['quote']}\"  \n> `{q['post_id']}` · {SOURCE_LABEL.get(q['source'], q['source'])}")
+                st.markdown(f"**Interviews must add:** {a['interviews']}")
+            st.button("Ask a follow-up", key=f"fu_{a['id']}", on_click=ask_followup,
+                      args=(a["question"],), help="Puts this question in the Ask the data box above")
+
 tabs = st.tabs(["Overview", "Opportunities", "Themes & drivers", "Browse posts", "Method"])
 
 # ------------------------------------------------------------------ overview
