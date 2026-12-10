@@ -17,6 +17,7 @@ from collections import Counter
 
 import pandas as pd
 
+from apply_name_hits import CACHE as NAME_HITS, load_hits, redact_frame
 from redact_names import redact_names
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -183,6 +184,10 @@ def clean(df, log, stats, label):
     # filters, so redaction can never change which posts are kept (tags are keyed by post_id)
     for c in ["title", "text"]:
         df[c] = df[c].map(lambda t: redact_names(t, log))
+    # plus the reviewed names found by the model-assisted pass (data/raw/name_hits.jsonl, never published)
+    if os.path.exists(NAME_HITS):
+        df = df.reset_index(drop=True)
+        log["person_name_model_pass"] += redact_frame(df, "post_id", ["title", "text"], load_hits())
     return df.drop(columns=["_k", "_p"])
 
 
