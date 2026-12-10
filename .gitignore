@@ -7,8 +7,8 @@ __pycache__/
 # raw scraped data: may still contain personal names; only cleaned, de-identified data is published
 data/raw/
 
-# engine tags for the golden set stay private until the human labels are done
-golden/golden_engine*.csv
+
+# (engine golden tags were hidden until the hand labels were done on 10 Dec 2026)
 
 # local screenshots (show the hosting badge)
 data/analysis/screens/

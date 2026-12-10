@@ -78,61 +78,111 @@ def norm(field, v):
     return v
 
 
+REASONS = os.path.join(ROOT, "golden", "disagreement_reasons.csv")
+
+
+def kappa(pairs):
+    """Cohen's kappa for a list of (human, engine) labels."""
+    n = len(pairs)
+    if not n:
+        return float("nan")
+    po = sum(a == b for a, b in pairs) / n
+    labels = {x for p in pairs for x in p}
+    pe = sum((sum(a == l for a, _ in pairs) / n) * (sum(b == l for _, b in pairs) / n) for l in labels)
+    return (po - pe) / (1 - pe) if pe < 1 else 1.0
+
+
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else os.path.join(ROOT, "golden", "labelling_sheet_filled.csv")
+    args = [a for a in sys.argv[1:] if not a.startswith("--")]
+    binary_rebook = "--rebook-binary" in sys.argv
+    path = args[0] if args else os.path.join(ROOT, "golden", "labelling_sheet_filled.csv")
     human = pd.read_csv(path, dtype=str)
-    missing = [f for f in FIELDS if f not in human.columns]
+    missing = [f for f in FIELDS + ["item", "post_id"] if f not in human.columns]
     if missing:
         sys.exit(f"missing columns: {missing}")
+    if "post_text" not in human.columns:
+        sheet = pd.read_csv(os.path.join(ROOT, "golden", "labelling_sheet.csv"), dtype=str)
+        human = human.merge(sheet[["post_id", "post_text"]], on="post_id", how="left")
+    reasons = pd.read_csv(REASONS, dtype=str) if os.path.exists(REASONS) else pd.DataFrame(
+        columns=["item", "field", "engine", "reason", "note"])
     engines = {
         "Gemini 3.5 Flash-Lite (analysis model)": load_engine(["data/tagged/posts_tagged_gemini.csv"]),
         "Groq gpt-oss-120b (cross-check)": load_engine(["golden/golden_engine_groq.csv", "data/tagged/posts_tagged.csv"]),
     }
-    out = ["# Golden set: hand labels vs engine", "", f"Labels file: `{os.path.basename(path)}` · "
-           f"{len(human)} posts · target: {int(TARGET * 100)}% agreement on main theme and the other fields", ""]
-    summary_rows, disagreements = [], []
+    field_names = {"went_wrong": "Something went wrong", "category": "Category", "main_theme": "Main theme (exact)",
+                   "trusted_pro": "Trusted professional",
+                   "rebook_signal": "Leans towards rebooking (yes/no)" if binary_rebook else "Rebook signal"}
+
+    def eng_label(f, row):
+        v = engine_view(row)[f]
+        if f == "rebook_signal" and binary_rebook:
+            return "Yes" if str(row.get("repeat_signal")) in ("loyal_repeat", "rebooked_uc") else "No"
+        return norm(f, v)
+
+    def hum_label(f, v):
+        if f == "rebook_signal" and binary_rebook:
+            return {"yes": "Yes", "no": "No"}.get(str(v).strip().lower(), str(v))
+        return norm(f, v)
+
+    out = ["# Golden set: hand labels vs engine", "",
+           f"Labels: `{os.path.basename(path)}` (20 posts, labelled by hand by the project owner without seeing the "
+           f"engine's tags). Target: {int(TARGET * 100)}% agreement.", ""]
+    if binary_rebook:
+        out += ["_Rebooking was answered as Yes/No (does the post lean towards booking again?), not the 3-way "
+                "scale, so it is scored as binary: engine Yes = says they use UC regularly or rebooked; "
+                "everything else = No._", ""]
+    rows_out, dis = [], []
     for ename, eng in engines.items():
-        row_out = {"engine": ename}
-        n_cov = 0
+        r_out = {"engine": ename}
+        cov = human[human["post_id"].isin(eng.index)]
+        r_out["posts"] = len(cov)
         for f in FIELDS:
-            agree = total = 0
-            for r in human.itertuples():
-                h = norm(f, getattr(r, f))
-                if not h or r.post_id not in eng.index:
-                    continue
-                e = norm(f, engine_view(eng.loc[r.post_id])[f])
-                total += 1
-                if h == e:
-                    agree += 1
-                else:
-                    disagreements.append({"engine": ename, "item": r.item, "post_id": r.post_id, "field": f,
-                                          "human": h, "engine_label": e, "text": str(r.post_text)})
-            n_cov = max(n_cov, total)
-            row_out[f] = f"{agree}/{total} ({agree / total:.0%})" if total else "n/a"
-        row_out["posts compared"] = n_cov
-        summary_rows.append(row_out)
-    s = pd.DataFrame(summary_rows)
-    out += ["## Agreement by field", "", s.to_markdown(index=False), ""]
-    d = pd.DataFrame(disagreements)
-    out += ["## Every disagreement", ""]
-    if d.empty:
-        out.append("None.")
-    for ename in engines:
-        sub = d[d["engine"] == ename] if not d.empty else d
-        if sub.empty:
-            continue
-        out += [f"### {ename}: {len(sub)} disagreements", ""]
-        for (item, pid), grp in sub.groupby(["item", "post_id"], sort=True):
-            text = grp["text"].iloc[0].replace("\n", " ")
-            out.append(f"**{item}** `{pid}`: \"{text[:400]}{'…' if len(text) > 400 else ''}\"")
-            for g in grp.itertuples():
-                out.append(f"- {g.field}: human **{g.human}** · engine **{g.engine_label}**")
-            out.append("")
+            pairs = [(hum_label(f, getattr(r, f)), eng_label(f, eng.loc[r.post_id])) for r in cov.itertuples()]
+            ok = sum(a == b for a, b in pairs)
+            r_out[field_names[f]] = f"{ok}/{len(pairs)} ({ok / len(pairs):.0%})" if pairs else "n/a"
+            for r, (a, b) in zip(cov.itertuples(), pairs):
+                if a != b:
+                    dis.append({"engine": ename, "item": r.item, "post_id": r.post_id, "field": f,
+                                "human": a, "engine_label": b, "text": str(r.post_text)})
+        # lenient theme: human main theme is any of the engine's 1-3 themes
+        len_ok = sum(hum_label("main_theme", r.main_theme) in str(eng.loc[r.post_id].get("themes", "")) for r in cov.itertuples())
+        r_out["Main theme (in engine's 1-3 themes)"] = f"{len_ok}/{len(cov)} ({len_ok / len(cov):.0%})" if len(cov) else "n/a"
+        # category excluding rows the human marked unclear
+        cc = [r for r in cov.itertuples() if hum_label("category", r.category) != "unclear"]
+        cok = sum(hum_label("category", r.category) == eng_label("category", eng.loc[r.post_id]) for r in cc)
+        r_out["Category (excl. human 'unclear')"] = f"{cok}/{len(cc)} ({cok / len(cc):.0%})" if cc else "n/a"
+        for f in ("went_wrong", "trusted_pro"):
+            k = kappa([(hum_label(f, getattr(r, f)), eng_label(f, eng.loc[r.post_id])) for r in cov.itertuples()])
+            r_out[f"kappa {field_names[f].lower()}"] = f"{k:.2f}"
+        rows_out.append(r_out)
+    summ = pd.DataFrame(rows_out).set_index("engine").T
+    out += ["## Agreement", "", summ.to_markdown(), "",
+            "_Kappa: 0 = no better than chance, 1 = perfect; above 0.6 is usually read as substantial._", ""]
+    d = pd.DataFrame(dis)
+    if not d.empty:
+        d = d.merge(reasons, on=["item", "field", "engine"], how="left")
+        d["reason"] = d["reason"].fillna("unclassified")
+        d["note"] = d["note"].fillna("")
+        out += ["## Why they disagreed (counts)", "",
+                d.groupby(["engine", "reason"]).size().unstack(fill_value=0).to_markdown(), ""]
+        for ename in engines:
+            sub = d[d["engine"] == ename]
+            if sub.empty:
+                continue
+            out += [f"## Every disagreement: {ename} ({len(sub)})", ""]
+            for (item, pid), grp in sub.groupby(["item", "post_id"], sort=True):
+                text = grp["text"].iloc[0].replace("\n", " ")
+                out.append(f"**{item}** `{pid}`: \"{text[:300]}{'…' if len(text) > 300 else ''}\"")
+                for g in grp.itertuples():
+                    out.append(f"- {field_names[g.field]}: human **{g.human}** · engine **{g.engine_label}** · "
+                               f"_{g.reason}_{': ' + g.note if g.note else ''}")
+                out.append("")
     dest = os.path.join(ROOT, "golden", "agreement_results.md")
     with open(dest, "w", encoding="utf-8") as fh:
         fh.write("\n".join(out))
-    print(s.to_string(index=False))
-    print(f"\n{len(d)} disagreements written to {dest}")
+    print(summ.to_string())
+    if not d.empty:
+        print(d[["engine", "item", "field", "human", "engine_label", "reason"]].to_string(index=False))
 
 
 if __name__ == "__main__":

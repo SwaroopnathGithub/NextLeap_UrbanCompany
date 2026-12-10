@@ -1,0 +1,45 @@
+engine,item,field,reason,note
+Gemini 3.5 Flash-Lite (analysis model),G16,went_wrong,human/legend ambiguity,"a feature request (wax-only option) with no failure; the legend counts that as No, the labeller noted an unmet need"
+Gemini 3.5 Flash-Lite (analysis model),G01,category,human/legend ambiguity,post is about pay-later and consultation fees across services but also mentions spa bookings; 'unclear' and 'massage' are both defensible
+Gemini 3.5 Flash-Lite (analysis model),G04,category,engine error,"the post names 'my plumber', so plumbing_electrical_carpentry is supported; the labeller read the language issue as common to all services"
+Gemini 3.5 Flash-Lite (analysis model),G12,category,human/legend ambiguity,'car painters' is a typo; the jobs described are curtain-pipe fixing and screws (carpentry). The labeller took 'painters' literally
+Gemini 3.5 Flash-Lite (analysis model),G18,category,engine error,AC gas refill and AC PCB damage: the legend puts AC under ac_service_repair; the engine chose appliance_repair
+Gemini 3.5 Flash-Lite (analysis model),G04,main_theme,human/legend ambiguity,missing language-preference option: app feature (T22) vs 'other' (T24); legend has no language theme
+Gemini 3.5 Flash-Lite (analysis model),G05,main_theme,engine error,post vouches for a named professional ('I guarantee for ... Mr.[name]'): T19 fits; the engine stopped at general satisfaction (T20)
+Gemini 3.5 Flash-Lite (analysis model),G06,main_theme,human/legend ambiguity,"praises 'the painters' as a team, not one professional; T19 vs T20 depends on how 'particular professional' is read"
+Gemini 3.5 Flash-Lite (analysis model),G09,main_theme,human/legend ambiguity,Native RO AMC price rise: product/after-sales (T17) vs a charge (T11); both are in the post
+Gemini 3.5 Flash-Lite (analysis model),G12,main_theme,human/legend ambiguity,extra charge demanded AND work refused rudely; T11 vs T12 both carry many words
+Gemini 3.5 Flash-Lite (analysis model),G17,main_theme,human/legend ambiguity,team left without working AND a cancellation fee: poor work (T12) vs cancellation fee (T14); the engine also tagged T12
+Gemini 3.5 Flash-Lite (analysis model),G20,main_theme,human/legend ambiguity,asks for an option to choose a favourite professional: app feature (T22) vs can't rebook preferred pro (T05); the engine also tagged T22
+Gemini 3.5 Flash-Lite (analysis model),G05,trusted_pro,engine error,vouches for a particular named professional; the engine missed it
+Gemini 3.5 Flash-Lite (analysis model),G06,trusted_pro,human/legend ambiguity,praise is for 'the painters' in general; whether that counts as a particular professional is a legend ambiguity
+Gemini 3.5 Flash-Lite (analysis model),G07,trusted_pro,engine error,the engine read 'technicians promote their own private services' as bypassing to the same pro (T04); the reviewer does not do that
+Gemini 3.5 Flash-Lite (analysis model),G08,trusted_pro,human/legend ambiguity,'someone I call regularly' is loyalty to a particular professional; the labeller focused on the burn and partial refund
+Gemini 3.5 Flash-Lite (analysis model),G03,rebook_signal,normalisation,labeller answered 'leans towards rebooking' from the positive tone; the codebook only counts it when stated
+Gemini 3.5 Flash-Lite (analysis model),G05,rebook_signal,normalisation,positive tone read as Yes; no rebooking stated
+Gemini 3.5 Flash-Lite (analysis model),G06,rebook_signal,normalisation,positive tone read as Yes; no rebooking stated
+Gemini 3.5 Flash-Lite (analysis model),G08,rebook_signal,human/legend ambiguity,'someone I call regularly' = regular use (engine loyal_repeat); the labeller judged the bad experience
+Gemini 3.5 Flash-Lite (analysis model),G10,rebook_signal,normalisation,positive tone read as Yes; no rebooking stated
+Gemini 3.5 Flash-Lite (analysis model),G13,rebook_signal,normalisation,positive tone read as Yes; no rebooking stated
+Gemini 3.5 Flash-Lite (analysis model),G14,rebook_signal,normalisation,positive tone read as Yes; no rebooking stated
+Gemini 3.5 Flash-Lite (analysis model),G16,rebook_signal,normalisation,feature request read as Yes; no rebooking stated
+Gemini 3.5 Flash-Lite (analysis model),G20,rebook_signal,normalisation,'I will appreciate and edit my review' read as Yes; no rebooking stated
+Groq gpt-oss-120b (cross-check),G01,category,human/legend ambiguity,"fees across services, mentions spa; 'unclear' vs salon both defensible"
+Groq gpt-oss-120b (cross-check),G04,category,engine error,post names 'my plumber'; labeller read it as common to all
+Groq gpt-oss-120b (cross-check),G12,category,human/legend ambiguity,"'car painters' typo for carpentry jobs; engine said unclear, labeller painting"
+Groq gpt-oss-120b (cross-check),G01,main_theme,human/legend ambiguity,consultation/pay-later fee: extra charge (T11) vs price too high (T10)
+Groq gpt-oss-120b (cross-check),G03,main_theme,engine error,Native Lock alarm issue is T17; the engine fell back to 'other'
+Groq gpt-oss-120b (cross-check),G04,main_theme,human/legend ambiguity,language-preference option: T22 vs T24
+Groq gpt-oss-120b (cross-check),G05,main_theme,engine error,vouches for a named professional (T19); engine said T20
+Groq gpt-oss-120b (cross-check),G09,main_theme,human/legend ambiguity,Native AMC price rise: T17 vs price (T10)
+Groq gpt-oss-120b (cross-check),G10,main_theme,engine error,praises a particular beautician (T19); engine said T20
+Groq gpt-oss-120b (cross-check),G12,main_theme,engine error,"clear complaint (extra charge, refused work); engine fell back to 'other'"
+Groq gpt-oss-120b (cross-check),G13,main_theme,engine error,general praise (T20); engine fell back to 'other'
+Groq gpt-oss-120b (cross-check),G19,main_theme,human/legend ambiguity,support unreachable (T15) vs refund/warranty payment (T16); both in the post
+Groq gpt-oss-120b (cross-check),G05,trusted_pro,engine error,vouches for a named professional; engine missed it
+Groq gpt-oss-120b (cross-check),G10,trusted_pro,engine error,praises a particular beautician; engine missed it
+Groq gpt-oss-120b (cross-check),G03,rebook_signal,normalisation,tone read as Yes; not stated
+Groq gpt-oss-120b (cross-check),G05,rebook_signal,normalisation,tone read as Yes; not stated
+Groq gpt-oss-120b (cross-check),G10,rebook_signal,normalisation,tone read as Yes; not stated
+Groq gpt-oss-120b (cross-check),G13,rebook_signal,normalisation,tone read as Yes; not stated
+Groq gpt-oss-120b (cross-check),G16,rebook_signal,normalisation,feature request read as Yes; not stated
