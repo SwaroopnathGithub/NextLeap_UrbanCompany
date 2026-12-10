@@ -1,6 +1,6 @@
 value,Dec-Jan,Apr-Nov,change_pts,kind
 instahelp,0.061,0.154,9.3,category
-ac_service_repair,0.01,0.094,8.4,category
+ac_service_repair,0.01,0.096,8.6,category
 T15_support_unreachable,0.273,0.352,7.9,theme
 T21_instahelp_experience,0.04,0.101,6.1,theme
 T11_extra_or_hidden_charges,0.101,0.162,6.1,theme
@@ -10,7 +10,7 @@ T14_cancellation_or_reschedule,0.222,0.243,2.1,theme
 T22_app_or_booking_ux,0.081,0.101,2.0,theme
 painting_revamp,0.0,0.013,1.3,category
 T05_cant_rebook_preferred_pro,0.0,0.01,1.0,theme
-appliance_repair,0.081,0.091,1.0,category
+appliance_repair,0.081,0.089,0.8,category
 massage,0.0,0.008,0.8,category
 T04_bypasses_uc_to_same_pro,0.0,0.008,0.8,theme
 plumbing_electrical_carpentry,0.051,0.058,0.7,category

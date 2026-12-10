@@ -1,67 +1,91 @@
-# Evidence Log v1 (draft) — UC AI Discovery Engine
+# AI Evidence Log v1: Urban Company Discovery Engine
 
-_Draft started 2026-12-01. Sections marked **TODO** are filled after tagging and the golden-set comparison._
+_NextLeap PM graduation project, Phase 2 · 10 December 2026_
 
-## 1. Sources, volumes and access
+**Engine:** https://nl-urbancompany-discovery.streamlit.app/ · **Code and data:** https://github.com/SwaroopnathGithub/NextLeap_UrbanCompany
 
-| Source | Access method | Raw rows | After cleaning | Date range | Status |
-|---|---|---|---|---|---|
-| Google Play reviews (UC app `com.urbanclap.urbanclap`, India, English) | `google-play-scraper`, newest first | 21,813 (full 12 months) | 10,533 full (8+ words); **1,783 in analysis sample** | 2025-11-27 to 2026-11-26 | Collected |
-| Apple App Store reviews (app id 1032480595, India) | Public apps.apple.com reviews page (Apple's RSS feed now returns empty for all apps) | 10 | 10 | 2019-03 to 2026-11 | Collected, very small |
-| consumercomplaints.in (Urban Company page) | Public company + complaint pages allowed by robots.txt, 2.5 s between requests | 44 | 42 | 2024-12-10 to 2026-11-03 | Collected (all complaints in last 24 months) |
-| Reddit (city subs + r/india) | Public JSON search | 0 | 0 | — | **Not used.** Reddit blocks unauthenticated scripts (HTTP 403 on www, old and api hosts). Owner decided on 2026-12-01 not to pursue it. |
-| YouTube comments | YouTube Data API | 0 | 0 | — | **Not used.** Owner decided on 2026-12-01 not to pursue it. |
-| Trustpilot | — | 0 | 0 | — | **Not used.** robots.txt disallows all bots (`User-agent: * / Disallow: /`); page returns 403. |
-| UC shareholder letters / earnings calls | Read in the primer | 3–4 docs | — | — | Context only, not customer voice |
+This log shows what the AI discovery engine analysed, how well its tags match a human-labelled golden set, and where AI output was rejected or corrected. Every number below comes from the project's data files.
 
-**Analysis dataset:** `data/clean/posts.csv`, 1,835 posts (1,783 Play Store + 10 App Store + 42 complaints).
+## 1. Sources and volume
 
-## 2. Sampling and bias corrections
+| Source | How it was collected | Collected | Used in the analysis | Dates |
+|---|---|---|---|---|
+| Google Play reviews (Urban Company app, India, English) | google-play-scraper, newest first, 12 months | 21,813 | 10,533 with 8+ words; stratified sample of **1,783** (50 × 1★, 50 × 2–4★, 50 × 5★ per month, re-weighted to the real star mix) | Dec 2025 – Nov 2026 |
+| Apple App Store reviews (India) | Public App Store reviews page (Apple's review RSS feed now returns nothing) | 10 | **10** | 2019 – Nov 2026 |
+| consumercomplaints.in (Urban Company page) | Public pages allowed by robots.txt, 2.5 s between requests | 44 | **42** (every complaint from the last 24 months) | Dec 2024 – Nov 2026 |
+| Reddit, YouTube | Not used: Reddit blocks unauthenticated scripts (HTTP 403); both dropped by decision on 1 Dec 2026 | 0 | 0 | – |
+| Trustpilot | Not used: robots.txt disallows all bots | 0 | 0 | – |
 
-- **Play Store sample:** stratified per calendar month (Dec 2025 – Nov 2026): 50 posts each at 1★, 2–4★ and 5★, only reviews with 8+ words, fixed seed. A `weight` column (true band share in the cleaned full pull ÷ band share in the sample, per month) re-weights results back to the real star mix.
-- **Long reviews skew negative:** among 8+ word reviews, 59% are 1★, against 35% across all reviews. Short 5★ reviews ("good") carry no signal and are excluded; star-weighted counts must be read as "among people who wrote something substantive".
-- **Complaints** are kept as a separate source and reported separately (complaint-heavy by design).
-- "Nothing went wrong" posts are ranked separately from "something went wrong" posts (`data/analysis/primary_theme_by_wrong.csv`). Stated non-returners ("will not use again", 324 posts) are the proxy for churners; all of them describe a problem, so H8 cannot be tested from public reviews.
+**Analysis dataset: 1,835 posts, of which 1,833 were tagged validly** (2 failed validation twice and were left out).
 
-## 3. Privacy
+## 2. How the engine works
 
-- No usernames or author names stored; source ids are one-way hashed.
-- Redaction pass on all text (`scripts/clean_combine.py`): names in greetings, sign-offs, signatures, after Mr/Ms, and in forwarded-email headers; emails, phone numbers, order/transaction ids, PIN codes and address blocks. Counts only in `data/clean/redaction_log.txt`.
-- Known gap: a name in the middle of a sentence with no cue word can still get through.
+- **Cleaning and privacy:** duplicates and posts under 8 words removed. Usernames are never stored, and post ids are one-way hashed. Emails, phone numbers, order IDs, PIN codes, addresses and person names are replaced with markers such as [name]. Names were found with rules plus a model-assisted pass that was reviewed by hand (364 candidate names checked one by one).
+- **Tagging:** Gemini 3.5 Flash-Lite, temperature 0, against codebook v1 (13 service categories, 11 drivers from the Phase 1 tree, 24 themes, plus fields for "something went wrong", repeat signal and alternatives).
+- **Validation:** every AI record is checked against the codebook: allowed codes only, 1–3 themes, main theme inside the themes, and an evidence quote copied word for word from the post. Failing records are re-tagged.
+- **Bias correction:** star-weighting of the Play Store sample. Posts where something went wrong are ranked separately from posts where nothing did, and complaint-site posts are reported separately.
+- **Numbers come from the data, not the AI:** the "Ask the data" box computes counts with code, and the AI only writes the prose. On 12 test questions with known answers it scored 10 correct and 2 partly correct, with no wrong numbers.
 
-## 4. Limitations
+## 3. Golden set: human labels vs AI tags
 
-1. **No "what people do instead" source.** Reddit and YouTube were dropped, so evidence on alternatives (local providers, WhatsApp groups, going direct to the pro) comes only from app reviews and complaints, where it's rarely stated. Expect low counts for drivers 1b, 2a–2b, 3d and themes T02, T04, T23. Interviews have to fill this gap.
-2. **App-store voice dominates** (97% of posts). These are mostly people who are still users; silent churners are under-represented.
-3. **iOS is barely represented** (10 posts).
-4. **Complaints skew to UC Native products** (RO purifier, smart lock) and support.
+**How it was built:** 20 posts across sources and star ratings: 17 Google Play (6 × 1★, 6 × 2–4★, 5 × 5★), 1 App Store, 2 consumercomplaints.in and 3 Hinglish. The set covers complaints, posts where nothing went wrong and loyalty to a particular professional. InstaHelp posts are excluded because InstaHelp is outside the project metric. The project owner labelled all 20 by hand on 10 Dec 2026 **without seeing the AI's tags**, on 5 fields.
 
-## 5. Golden set (agreement numbers TODO)
+| Field | Gemini (analysis model), 20 posts | Groq gpt-oss-120b (cross-check), 13 posts |
+|---|---|---|
+| Something went wrong (Yes/No) | **19/20 = 95%** (kappa 0.87) | 13/13 = 100% (kappa 1.00) |
+| Service category | **16/20 = 80%** (13/15 = 87% excluding posts the human marked "unclear") | 10/13 = 77% |
+| Main theme, exact match | **13/20 = 65%** | 4/13 = 31% |
+| Main theme is one of the AI's 1–3 themes | **16/20 = 80%** | 4/13 = 31% |
+| Loyalty to a particular professional (Yes/No) | **16/20 = 80%** (kappa 0.47) | 11/13 = 85% |
+| Leans towards rebooking (Yes/No)* | 11/20 = 55% | 8/13 = 62% |
 
-- 20 posts (`golden/golden_set.csv`), seed 20261127: 16 Play Store (6 × 1★, 5 × 2–4★, 5 × 5★), 1 App Store, 3 complaints, 2 Hinglish.
-- Human labels: **TODO** (to be done blind, before looking at the engine's golden tags, which are kept out of the repo).
-- Agreement on category / driver / primary theme / something_went_wrong: **TODO** (target ≥ 80% on driver and primary theme).
+_*The human answered rebooking as "does the post lean towards booking again?" (Yes/No). The codebook only counts rebooking when the reviewer says so. 8 of the 9 Gemini disagreements on this field are of that kind, so it reflects a difference in the question, not a tagging error._
 
-## 6. AI corrections
+**Why they disagreed (Gemini, 25 disagreements):** 5 were AI errors. 12 were cases where the post or the legend allows both answers (for example a post that is about both a cancellation fee and poor work). 8 came from the rebooking question above. **Reading:** the AI is reliable on whether something went wrong and on service category. Its main theme is right or among its top three 80% of the time. Its clearest weakness is under-tagging praise for a particular professional, the first correction below. Groq often fell back to "other" (T24), which supports using Gemini for the analysis.
 
-Places where we rejected or corrected what the AI produced, and why.
+## 4. Three corrections to the AI's output (from the golden set)
 
-1. **"Didn't know UC offers it" was really "UC doesn't offer it here".** The tagger put 25 posts under T01 (didn't know UC offers the service), which is the evidence for H1. Reading them, many (at least 10 of the 25) are about services UC doesn't offer in that place or category: "why there is no house help facility is available" [ps_3555f8bd7fb23b2e], "There is no LED TV i Installation technician available." [ps_813216d4eb9f646a]. That's coverage, not awareness. **Correction:** H1 is reported as "essentially no public evidence" even though the raw count says "weak", and the codebook v2 definition of T01 will exclude "not available in my area/category" (to become its own T24-style "coverage gap" theme).
-2. **"No reminder" was really "too many notifications".** All 3 posts tagged with driver 2c / theme T03 (prompt at the right time / no reminder: the H3 evidence) complain about promotional notifications or missing discount alerts, e.g. "Urban Company is abusing the 'Updates' notification channel to push promotional messages." [ps_206344b0e35629f8]. None is about not knowing when upkeep is due. **Correction:** H3 is reported as no public evidence, and the H3 evidence quotes are not used.
-3. **Invalid or unusable model output was caught by validation, not trusted.** Every record was checked against the codebook (allowed codes only, 1-3 themes, primary theme inside themes, evidence quote copied word for word from the post, at most 25 words).
-   - Quotes that were not verbatim, records missing from a batch, and unknown codes were rejected and the batch re-run: 41 invalid-record events across the runs. 2 posts still failed after retries and are excluded.
-   - 2 quotes over 25 words were cut to their first 25 words (still verbatim) and flagged `quote_trimmed`.
-   - 2 batches returned output that could not be parsed at all; they were split and tagged one post at a time.
-4. **Two models disagreed on fine-grained tags, so we kept one model for the whole dataset.** On the 20 golden posts, Groq (gpt-oss-120b) and Gemini (3.5 Flash-Lite) agreed on "something went wrong" 95% and category 80%, but only 50% on primary theme and 18% on drivers. Groq had tagged only the newest 3 months, so mixing models would have confounded time trends with model differences. **Correction:** all 1,833 posts were re-tagged with Gemini; Groq tags are kept only as a cross-check. Theme and driver detail is treated as provisional until the human golden labels are in.
+### Correction 1: Praise for a particular professional was filed as plain "satisfied"
 
-## 7. Versions (for repeating the run)
+- **What the AI did:** golden post G05 ("I guarantee for the Bathroom cleaning service of Mr.[name]. Good Job") was tagged main theme T20 "satisfied, no further need", with no loyalty to a professional. The human labelled it T19 "loyal to a particular professional". Groq made the same mistake on G05 and on G10.
+- **What we changed:** searched all 1,833 tagged posts for the same pattern: satisfied posts that name or single out a particular professional ("Mr [name] came…", "[name] did…", "thanks to [name]") but carry no T19. Each of the **14 matches** was reviewed by hand, and all 14 were changed to main theme T19.
+- **Why it matters:** trusted-professional loyalty is a core repeat driver in the Phase 1 tree. After the fix, posts showing loyalty to a professional rise from 76 to 90, and **"Rebook my preferred professional" moves from #6 to #3** in the opportunity ranking (score 16 → 17, share of posts 4.4% → 5.0%). Codebook v2 rule: when a satisfied post praises a particular professional, the main theme is T19.
 
-- Codebook: `codebook/codebook.yaml` **v1**
-- Tagging prompt: `scripts/tag_posts.py` **p2** (compact codebook: codes + one-line definitions, 3 short examples, evidence quote up to 15 words). Model, prompt version and prompt hash are logged per run in `data/tagged/run_log.jsonl` and per row in the tagged files.
-- **Model used for the analysis: Gemini `gemini-3.5-flash-lite`** (free tier), temperature 0, JSON output, batches of 15. 1,833 of 1,835 posts tagged validly (2 failed validation twice and are excluded). File: `data/tagged/posts_tagged_gemini.csv`.
-- What happened on the way (1–2 Dec 2026):
-  1. Gemini 3.8 / 3.7 Flash returned 503 "high demand" (later also 429 quota) for every full batch; Flash-Lite worked.
-  2. The owner approved Groq (`openai/gpt-oss-120b`) as a stand-in. It tagged the 480 newest posts (454 valid) and then hit Groq's free daily token cap (~200k tokens/day), which would have needed 3–4 more days.
-  3. Gemini 3.5 Flash-Lite became usable again and tagged all posts, including Groq's 454, so the whole dataset uses **one model**. Groq tags are kept in `data/tagged/posts_tagged.csv` as a cross-check only.
-- Engine-to-engine check on the 20 golden posts (Groq vs Gemini, before human labels): category 80%, something_went_wrong 95%, alternative_mentioned 85%, repeat_signal 60%, primary_theme 50%, drivers 18% overlap. Driver and primary-theme tags are the least stable; the human golden labels decide which to trust.
-- Logged corrections: evidence quotes over 25 words cut to their first 25 words (still verbatim, flagged `quote_trimmed`); batches with invalid records retried once, then re-tagged with `--retry-invalid`; a batch whose output could not be parsed is split and tagged post by post.
+### Correction 2: AC work was filed as "appliance repair"
+
+- **What the AI did:** golden post G18 (Hinglish: the technician put the wrong gas in the AC and burnt its PCB) was categorised appliance_repair. The human, and the codebook, put AC work under ac_service_repair.
+- **What we changed:** reviewed every post categorised appliance_repair that mentions an AC (4 posts).
+  - G18 changed to ac_service_repair.
+  - 2 posts that cover both an AC and a washing machine changed to "multiple".
+  - 1 post about an air cooler, not an AC, was left as it was.
+- **Why it matters:** category comparisons, such as AC service's "won't use again" rate, depend on AC posts being counted as AC. Codebook v2 rule: anything about an AC (servicing, gas, cooling, PCB) is ac_service_repair. When another appliance is also named, the category is "multiple".
+
+### Correction 3: "Bypassed UC to book the same professional" was over-applied
+
+- **What the AI did:** golden post G07 ("technicians… promote third party services run privately by them") was tagged T04 "bypasses UC to the same professional", with loyalty to a professional = Yes. The reviewer never booked anyone directly. The human labelled loyalty = No.
+- **What we changed:** reviewed all **9 posts** tagged T04.
+  - Removed it from 2 where no customer bypass happens: G07, and a post about two maids' work quality.
+  - Kept it on the 4 where the customer did go to the professional directly, and on the 3 where the professional offered to work off the app.
+- **Why it matters:** hypothesis H4 (customers bypass UC to rebook the same professional) depends on this tag. Its evidence drops from 10 to 8 posts, so H4 stays "weak" on an honest count. Codebook v2 rule: T04 is for a customer, or a professional who offers to, moving the booking off the app, not for complaints about professionals in general.
+
+All 35 changed fields are logged with the AI's original value and the corrected value in `data/tagged/manual_corrections.csv`. The AI's untouched output is kept in `data/tagged/posts_tagged_gemini_original.csv`, and the golden-set scores above are measured against that original.
+
+## 5. Other places where AI output was rejected
+
+- **"Didn't know UC offers it" was really "UC doesn't offer it here":** at least 10 of the 25 posts the AI tagged T01 ask for a service that isn't available in their area. That's coverage, not awareness, so H1 is reported as having essentially no public evidence.
+- **"No reminder" was really "too many notifications":** all 3 posts tagged with the reminder driver complain about promotional notifications, so H3 is reported as no public evidence.
+- **Two models disagreed, so one model was used throughout:** Groq and Gemini agreed only 50% on main theme across the golden posts. All posts were therefore tagged by one model (Gemini) to avoid mixing models across time periods.
+
+## 6. Limitations
+
+- There is no source for what people do instead of UC (Reddit and YouTube were not used), so evidence on local providers, WhatsApp groups and going direct to the professional is thin.
+- Public reviews skew negative, and customers who quietly stop using UC are absent. H8 ("most non-returners had nothing go wrong") cannot be tested from reviews; all 324 "won't use again" posts describe a problem.
+- iOS is barely represented (10 posts). City, household type and acquisition channel are almost never stated (34, 24 and 4 posts).
+- The golden set is small (20 posts, one labeller). Agreement figures are indicative, not precise.
+- Name removal is model-assisted and reviewed by hand, but a name with no cue around it could still slip through.
+
+## 7. Versions (to repeat the run)
+
+- Codebook v1 (`codebook/codebook.yaml`); tagging prompt p2 (`scripts/tag_posts.py`); model gemini-3.5-flash-lite, temperature 0, batches of 15. Model, prompt version and prompt fingerprint are logged per run in `data/tagged/run_log.jsonl`.
+- Golden set and scoring: `golden/labelling_sheet_filled.csv`, `scripts/golden_agreement.py`, and every disagreement with its reason in `golden/agreement_results.md`.
+- Analysis: `scripts/analyse.py` (outputs in `data/analysis/`). Answers to the brief's 8 questions: `data/analysis/brief_answers.md`.

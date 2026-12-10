@@ -1,0 +1,36 @@
+post_id,correction,field,engine_value,corrected_value,reason
+ps_4b2b8cbd23ec6e47,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_4b2b8cbd23ec6e47,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_06260787ffc937b9,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_06260787ffc937b9,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_73cd1e05cd7023fa,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_73cd1e05cd7023fa,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_903fe581a6219391,C3,themes,T04_bypasses_uc_to_same_pro; T13_pro_late_or_no_show; T15_support_unreachable,T13_pro_late_or_no_show; T15_support_unreachable,no customer bypass in the post; T04 rejected
+ps_903fe581a6219391,C3,drivers,3d_bypass_to_same_pro; 4a_booking_completes_qualifies,4a_booking_completes_qualifies,no customer bypass in the post; driver 3d rejected
+ps_903fe581a6219391,C3,alternative_mentioned,uc_pro_directly,none_stated,no customer bypass in the post
+ps_a157c91d852739e5,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_a157c91d852739e5,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_bb384dc0ea3e212c,C3,themes,T21_instahelp_experience; T04_bypasses_uc_to_same_pro; T22_app_or_booking_ux,T21_instahelp_experience; T22_app_or_booking_ux,no customer bypass in the post; T04 rejected
+ps_b96ec1ced3042a1d,C2,category,appliance_repair,ac_service_repair,"AC work is ac_service_repair (or multiple when another appliance is also named), not appliance_repair"
+ps_0bc458b14055fb19,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_0bc458b14055fb19,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_e9032c05ce62ec02,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_e9032c05ce62ec02,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_ef93bbfb1147e1ed,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_ef93bbfb1147e1ed,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_2da81b7876f8e46f,C2,category,appliance_repair,multiple,"AC work is ac_service_repair (or multiple when another appliance is also named), not appliance_repair"
+ps_cb2889d063d13691,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_cb2889d063d13691,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_957251269921a129,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_957251269921a129,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_c9c43e6338a1c2b1,C2,category,appliance_repair,multiple,"AC work is ac_service_repair (or multiple when another appliance is also named), not appliance_repair"
+ps_4f277fc0c376476a,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_4f277fc0c376476a,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_f6c88a11772f2a03,C1,themes,T21_instahelp_experience,T19_loyal_to_a_pro_positive; T21_instahelp_experience,praises a particular (named) professional; codebook v2: main theme T19
+ps_f6c88a11772f2a03,C1,primary_theme,T21_instahelp_experience,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_724ad6b6f9c7f658,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_724ad6b6f9c7f658,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_6027b0c607c1fc2c,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_6027b0c607c1fc2c,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19
+ps_fde440c1cae85a91,C1,themes,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive; T20_satisfied_no_further_need,praises a particular (named) professional; codebook v2: main theme T19
+ps_fde440c1cae85a91,C1,primary_theme,T20_satisfied_no_further_need,T19_loyal_to_a_pro_positive,praises a particular (named) professional; codebook v2: main theme T19

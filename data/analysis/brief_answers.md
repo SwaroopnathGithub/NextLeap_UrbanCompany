@@ -37,11 +37,11 @@ _Interviews must add:_ The decision moment: what made them notice the need, how 
 ## Q3. Who or what do they turn to when they need the same kind of service again, or a different one?
 **Evidence: Moderate**
 
-Those who come back turn to UC again, and often to a specific professional they trust (76 posts praise a named or particular professional). Those who don't, mostly name a local provider (61) or another app (43). Only 131 of 1833 posts name any alternative.
+Those who come back turn to UC again, and often to a specific professional they trust (90 posts praise a named or particular professional). Those who don't, mostly name a local provider (61) or another app (43). Only 130 of 1833 posts name any alternative.
 
 - Say they use UC regularly or booked again: 116 posts (82 loyal, 34 rebooked)
-- Loyal to a particular professional: 76 posts; can't rebook their preferred professional: 14
-- Alternatives named: local provider 61, other app 43, brand service centre 11, DIY or house help 8, same professional off-app 7, friends/neighbours/WhatsApp 1
+- Loyal to a particular professional: 90 posts; can't rebook their preferred professional: 14
+- Alternatives named: local provider 61, other app 43, brand service centre 11, DIY or house help 8, same professional off-app 6, friends/neighbours/WhatsApp 1
 
 > "The moment you rate a professional 5 willing to book her again, she suddenly becomes Gold." [ps_5d57523bde5e2627]
 > "very professional...urban company always saves us from those local unprofessional technicians" [ps_f336a4d20f3ee62a]
@@ -52,10 +52,10 @@ _Interviews must add:_ The full consideration set for a repeat or a new category
 ## Q4. How do customers describe why they did or did not book again, in their own words?
 **Evidence: Strong**
 
-People who say they won't use UC again (324 posts) describe one bad experience: poor work 21.4%, cancellations / reschedules 14.5%, late or no-show 9.9%. People who come back (116) describe reliability and a professional they trust: satisfied with the service 58.5%, InstaHelp 11.2%, a trusted professional 9.0%.
+People who say they won't use UC again (324 posts) describe one bad experience: poor work 21.4%, cancellations / reschedules 14.5%, late or no-show 9.9%. People who come back (116) describe reliability and a professional they trust: satisfied with the service 57.6%, InstaHelp 11.2%, a trusted professional 9.9%.
 
 - 'Won't use again': 324 posts, main reasons: poor work 21.4%; cancellations / reschedules 14.5%; late or no-show 9.9%; extra charges 9.7%; unreachable support 9.1%
-- 'Use regularly / booked again': 116 posts, main themes: satisfied with the service 58.5%; InstaHelp 11.2%; a trusted professional 9.0%; price 5.1%
+- 'Use regularly / booked again': 116 posts, main themes: satisfied with the service 57.6%; InstaHelp 11.2%; a trusted professional 9.9%; price 5.1%
 
 > "uninstalling, the pack was for 1 hour x 3hour but I got only for 45mins x 3" [ps_1ebe2ed00358acc4]
 > "And already when last time i booked a service for washroom cleaning there partner broke some stuff and left without informing." [as_f12552ce402fc268]
@@ -84,7 +84,7 @@ _Interviews must add:_ The main gap. Ask directly about WhatsApp/society groups,
 A failure in the visit itself. 100% of 'won't use again' posts describe something going wrong, against 23% of those who return. Returners talk about a reliable, trusted professional; leavers about poor work, cancellations and no-shows. Customers who quietly stop with nothing wrong don't write reviews, so they're invisible here.
 
 - Something went wrong: 100.0% of 324 'won't use again' posts vs 23.3% of 116 returning posts
-- Poor work is mentioned in 27.8% of leavers' posts; a trusted professional in 12.5% of returners' posts
+- Poor work is mentioned in 27.8% of leavers' posts; a trusted professional in 13.4% of returners' posts
 - Leavers' top reasons: poor work 21.4%; cancellations / reschedules 14.5%; late or no-show 9.9%; extra charges 9.7%
 
 > "we r regularly booking insta help." [ps_785b8812a92d4f43]
@@ -96,17 +96,17 @@ _Interviews must add:_ Recruit lapsed customers who had no complaint (H8). Publi
 ## Q7. How do these patterns differ by service category, city, household type and how the customer first found UC?
 **Evidence: Moderate (category) · No public evidence (city, household, channel)**
 
-By category, clearly: repairs and UC's own products lose the most customers (appliance repair 31.7% 'won't use again'), while beauty and bundled bookings lose the fewest (multiple 3.7%). City, household type and how they found UC are almost never stated (n = 34, 24, 4), so reviews can't answer those.
+By category, clearly: repairs and UC's own products lose the most customers (appliance repair 31.6% 'won't use again'), while beauty and bundled bookings lose the fewest (multiple 3.6%). City, household type and how they found UC are almost never stated (n = 34, 24, 4), so reviews can't answer those.
 
-- appliance repair: 101 posts, 31.7% won't use again, 76.2% something went wrong
+- appliance repair: 98 posts, 31.6% won't use again, 75.5% something went wrong
 - native ro lock: 78 posts, 29.5% won't use again, 82.1% something went wrong
-- ac service repair: 113 posts, 24.8% won't use again, 63.7% something went wrong
+- ac service repair: 114 posts, 25.4% won't use again, 64.0% something went wrong
 - plumbing electrical carpentry: 70 posts, 21.4% won't use again, 80.0% something went wrong
 - instahelp: 220 posts, 20.9% won't use again, 75.9% something went wrong
 - cleaning: 171 posts, 18.7% won't use again, 57.9% something went wrong
 - Posts naming a city: 34; a household detail: 24; how they found UC: 4
 
-> "Beware of Cheating Technicians engaged by Urban Company." [ps_b1359ec4ae66e2b1]
+> "much more knowledgeable technicians than local ones who try and scam you more often than not." [ps_2c92721b3f32de34]
 > "I need to buy native ro but need to check for services in my area." [ps_76a3a172f982f891]
 > "Thank you for appointment such a great beautician at low price." [ps_77f4ea27da6d2b1a]
 
@@ -119,14 +119,14 @@ Four needs come up again and again: reach a human and get money back when someth
 
 - #1 Reach a human and get refunds resolved: 353 posts (26.9%), score 19/20
 - #2 Reliable slots: no-shows, late arrivals, cancellations: 320 posts (22.5%), score 17/20
-- #3 Professional quality and safety: 275 posts (18.4%), score 16/20
-- #4 Better booking and app experience: 236 posts (10.9%), score 16/20
-- #5 No surprise charges: 153 posts (10.4%), score 16/20
-- #6 Rebook my preferred professional: 98 posts (4.4%), score 16/20
+- #3 Rebook my preferred professional: 110 posts (5.0%), score 17/20
+- #4 Professional quality and safety: 275 posts (18.4%), score 16/20
+- #5 Better booking and app experience: 236 posts (10.9%), score 16/20
+- #6 No surprise charges: 153 posts (10.4%), score 16/20
 - Asking for a service not offered in their area or category: 25 posts
 
 > "Their customer care is also not helping or answering in any way." [ps_8ce501944c81c78a]
-> "The moment you rate a professional 5 willing to book her again, she suddenly becomes Gold." [ps_5d57523bde5e2627]
+> "hope the same kind of service will continue." [ps_407e0635d6f41138]
 > "few of the workers are not good, blaming, asking extra amounts, so I won't prefer Urban." [ps_8847c63055b49138]
 
 _Interviews must add:_ Rank these needs by importance to rebooking, and test whether 'rebook my professional' and 'reach a human' would change behaviour.

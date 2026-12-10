@@ -106,7 +106,7 @@ def main():
     reasons = pd.read_csv(REASONS, dtype=str) if os.path.exists(REASONS) else pd.DataFrame(
         columns=["item", "field", "engine", "reason", "note"])
     engines = {
-        "Gemini 3.5 Flash-Lite (analysis model)": load_engine(["data/tagged/posts_tagged_gemini.csv"]),
+        "Gemini 3.5 Flash-Lite (analysis model)": load_engine(["data/tagged/posts_tagged_gemini_original.csv"]),  # engine output before the manual corrections
         "Groq gpt-oss-120b (cross-check)": load_engine(["golden/golden_engine_groq.csv", "data/tagged/posts_tagged.csv"]),
     }
     field_names = {"went_wrong": "Something went wrong", "category": "Category", "main_theme": "Main theme (exact)",

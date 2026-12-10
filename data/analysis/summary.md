@@ -8,7 +8,7 @@ Models: {'gemini-3.5-flash-lite': 1833}
 | theme | posts | weighted | share |
 |---|---|---|---|
 | T20_satisfied_no_further_need | 513 | 394.7 | 0.8023 |
-| T19_loyal_to_a_pro_positive | 72 | 55.1 | 0.1119 |
+| T19_loyal_to_a_pro_positive | 86 | 66.5 | 0.1351 |
 | T21_instahelp_experience | 44 | 31.7 | 0.0644 |
 | T22_app_or_booking_ux | 26 | 15.4 | 0.0313 |
 | T10_price_too_high | 21 | 12.1 | 0.0246 |
@@ -40,7 +40,7 @@ Models: {'gemini-3.5-flash-lite': 1833}
 | H1 | Customers don't know UC offers the service | 25 | 0.0119 | weak |
 | H2 | Defaults to a local provider for small jobs | 65 | 0.0396 | supported |
 | H3 | No idea when upkeep is due | 3 | 0.0007 | weak |
-| H4 | Bypasses UC to book the same pro directly | 10 | 0.0064 | weak |
+| H4 | Bypasses UC to book the same pro directly | 8 | 0.0059 | weak |
 | H5 | Seasonal repeats fall outside the 90-day window | 0 | 0.0 | no public evidence |
 | H6 | InstaHelp-first users don't try core services | 0 | 0.0 | no public evidence |
 | H7 | One household member does all the booking | 1 | 0.0005 | no public evidence |
@@ -52,10 +52,10 @@ Models: {'gemini-3.5-flash-lite': 1833}
 |---|---|---|---|---|---|---|---|---|
 | 1 | Reach a human and get refunds resolved | 353 | 0.2693 | 5 | 5 | 4 | 5 | 19 |
 | 2 | Reliable slots: no-shows, late arrivals, cancellations | 320 | 0.2249 | 5 | 5 | 2 | 5 | 17 |
-| 3 | Professional quality and safety | 275 | 0.1844 | 5 | 5 | 1 | 5 | 16 |
-| 4 | Better booking and app experience | 236 | 0.1094 | 4 | 3 | 4 | 5 | 16 |
-| 5 | No surprise charges | 153 | 0.1036 | 4 | 5 | 2 | 5 | 16 |
-| 6 | Rebook my preferred professional | 98 | 0.0443 | 3 | 4 | 5 | 4 | 16 |
+| 3 | Rebook my preferred professional | 110 | 0.0501 | 3 | 4 | 5 | 5 | 17 |
+| 4 | Professional quality and safety | 275 | 0.1844 | 5 | 5 | 1 | 5 | 16 |
+| 5 | Better booking and app experience | 236 | 0.1094 | 4 | 3 | 4 | 5 | 16 |
+| 6 | No surprise charges | 153 | 0.1036 | 4 | 5 | 2 | 5 | 16 |
 | 7 | InstaHelp experience | 155 | 0.0822 | 4 | 3 | 3 | 5 | 15 |
 | 8 | Native product reliability and after-sales | 48 | 0.0356 | 2 | 5 | 3 | 3 | 13 |
 | 9 | Make other services discoverable | 31 | 0.0147 | 1 | 4 | 4 | 3 | 12 |
@@ -66,16 +66,16 @@ Models: {'gemini-3.5-flash-lite': 1833}
 
 | rank | opportunity | overall_rate | strongest_categories | cities_named |
 |---|---|---|---|---|
-| 1 | Reach a human and get refunds resolved | 0.269 | native_ro_lock (52%, 1.9x); instahelp (31%, 1.1x); ac_service_repair (27%, 1.0x) | Chennai (2); Delhi (1); Visakhapatnam (1); Kolkata (1) |
+| 1 | Reach a human and get refunds resolved | 0.269 | native_ro_lock (52%, 1.9x); instahelp (31%, 1.1x); ac_service_repair (28%, 1.1x) | Chennai (2); Delhi (1); Visakhapatnam (1); Kolkata (1) |
 | 2 | Reliable slots: no-shows, late arrivals, cancellations | 0.225 | instahelp (43%, 1.9x); cleaning (27%, 1.2x); plumbing_electrical_carpentry (24%, 1.1x) | Bangalore (2); Raipur (1); Gurgaon (1); Delhi (1) |
-| 3 | Professional quality and safety | 0.184 | ac_service_repair (46%, 2.5x); appliance_repair (39%, 2.1x); cleaning (37%, 2.0x) | Mumbai (2); Gurgaon (2); Raipur (1); Bangalore (1) |
-| 4 | Better booking and app experience | 0.109 | instahelp (17%, 1.6x); womens_salon_spa (10%, 0.9x); cleaning (10%, 0.9x) | Mumbai (1); Bhubaneswar (1) |
-| 5 | No surprise charges | 0.104 | appliance_repair (33%, 3.2x); plumbing_electrical_carpentry (28%, 2.7x); ac_service_repair (16%, 1.6x) | Gurgaon (1); Chennai (1) |
-| 6 | Rebook my preferred professional | 0.044 | womens_salon_spa (21%, 4.8x); cleaning (9%, 1.9x); ac_service_repair (6%, 1.4x) | Hyderabad (1); Bangalore (1); Gurgaon (1) |
+| 3 | Rebook my preferred professional | 0.05 | womens_salon_spa (23%, 4.6x); cleaning (10%, 2.0x); ac_service_repair (9%, 1.8x) | Hyderabad (1); Bangalore (1); Gurgaon (1) |
+| 4 | Professional quality and safety | 0.184 | ac_service_repair (47%, 2.6x); appliance_repair (38%, 2.1x); cleaning (37%, 2.0x) | Mumbai (2); Gurgaon (2); Raipur (1); Bangalore (1) |
+| 5 | Better booking and app experience | 0.109 | instahelp (17%, 1.6x); womens_salon_spa (10%, 0.9x); cleaning (10%, 0.9x) | Mumbai (1); Bhubaneswar (1) |
+| 6 | No surprise charges | 0.104 | appliance_repair (33%, 3.2x); plumbing_electrical_carpentry (28%, 2.7x); ac_service_repair (16%, 1.5x) | Gurgaon (1); Chennai (1) |
 | 7 | InstaHelp experience | 0.082 | instahelp (67%, 8.2x); multiple (2%, 0.2x); appliance_repair (0%, 0.0x) | Gurgaon (1); Bangalore (1); Thiruvalla (1) |
 | 8 | Native product reliability and after-sales | 0.036 | native_ro_lock (70%, 19.7x); ac_service_repair (0%, 0.0x); cleaning (0%, 0.0x) | Alwar (1) |
 | 9 | Make other services discoverable | 0.015 | plumbing_electrical_carpentry (7%, 4.9x); appliance_repair (3%, 2.2x); instahelp (3%, 1.9x) | Hoskote (1); Aligarh (1); Giuwahati (1); Eluru (1) |
-| 10 | Remind me when the next service is due | 0.003 | multiple (4%, 10.9x); instahelp (1%, 3.6x); cleaning (0%, 0.7x) | none stated |
+| 10 | Remind me when the next service is due | 0.003 | multiple (3%, 10.7x); instahelp (1%, 3.6x); cleaning (0%, 0.7x) | none stated |
 | 11 | Overall price level | 0.07 | appliance_repair (11%, 1.6x); plumbing_electrical_carpentry (9%, 1.2x); instahelp (7%, 0.9x) | Vijayawada (1); Bangalore (1) |
 
 ## 1-star share by month (full Play Store pull)
@@ -101,7 +101,7 @@ Models: {'gemini-3.5-flash-lite': 1833}
 | kind | value | Dec-Jan | Apr-Nov | change_pts |
 |---|---|---|---|---|
 | category | instahelp | 0.061 | 0.154 | 9.3 |
-| category | ac_service_repair | 0.01 | 0.094 | 8.4 |
+| category | ac_service_repair | 0.01 | 0.096 | 8.6 |
 | theme | T15_support_unreachable | 0.273 | 0.352 | 7.9 |
 | theme | T21_instahelp_experience | 0.04 | 0.101 | 6.1 |
 | theme | T11_extra_or_hidden_charges | 0.101 | 0.162 | 6.1 |

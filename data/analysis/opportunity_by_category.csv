@@ -1,89 +1,89 @@
 id,opportunity,category,category_posts,posts_with_opportunity,weighted_rate,lift_vs_overall
 O4,Reach a human and get refunds resolved,native_ro_lock,78,33,0.516,1.92
 O4,Reach a human and get refunds resolved,instahelp,220,49,0.308,1.15
-O4,Reach a human and get refunds resolved,ac_service_repair,113,24,0.273,1.01
-O4,Reach a human and get refunds resolved,appliance_repair,101,22,0.268,1.0
+O4,Reach a human and get refunds resolved,ac_service_repair,114,25,0.283,1.05
+O4,Reach a human and get refunds resolved,appliance_repair,98,21,0.259,0.96
 O4,Reach a human and get refunds resolved,plumbing_electrical_carpentry,70,13,0.237,0.88
 O4,Reach a human and get refunds resolved,cleaning,171,28,0.235,0.87
-O4,Reach a human and get refunds resolved,multiple,54,4,0.151,0.56
 O4,Reach a human and get refunds resolved,womens_salon_spa,54,6,0.149,0.55
+O4,Reach a human and get refunds resolved,multiple,56,4,0.148,0.55
 O5,"Reliable slots: no-shows, late arrivals, cancellations",instahelp,220,75,0.431,1.91
 O5,"Reliable slots: no-shows, late arrivals, cancellations",cleaning,171,34,0.272,1.21
 O5,"Reliable slots: no-shows, late arrivals, cancellations",plumbing_electrical_carpentry,70,13,0.241,1.07
 O5,"Reliable slots: no-shows, late arrivals, cancellations",womens_salon_spa,54,7,0.175,0.78
-O5,"Reliable slots: no-shows, late arrivals, cancellations",multiple,54,4,0.125,0.56
-O5,"Reliable slots: no-shows, late arrivals, cancellations",ac_service_repair,113,11,0.123,0.55
+O5,"Reliable slots: no-shows, late arrivals, cancellations",multiple,56,4,0.123,0.55
+O5,"Reliable slots: no-shows, late arrivals, cancellations",ac_service_repair,114,11,0.121,0.54
 O5,"Reliable slots: no-shows, late arrivals, cancellations",native_ro_lock,78,9,0.1,0.45
-O5,"Reliable slots: no-shows, late arrivals, cancellations",appliance_repair,101,7,0.092,0.41
-O10,Professional quality and safety,ac_service_repair,113,41,0.463,2.51
-O10,Professional quality and safety,appliance_repair,101,30,0.386,2.1
+O5,"Reliable slots: no-shows, late arrivals, cancellations",appliance_repair,98,7,0.094,0.42
+O1,Rebook my preferred professional,womens_salon_spa,54,14,0.231,4.61
+O1,Rebook my preferred professional,cleaning,171,20,0.1,1.99
+O1,Rebook my preferred professional,ac_service_repair,114,12,0.088,1.75
+O1,Rebook my preferred professional,instahelp,220,11,0.048,0.96
+O1,Rebook my preferred professional,appliance_repair,98,6,0.042,0.83
+O1,Rebook my preferred professional,multiple,56,2,0.027,0.55
+O1,Rebook my preferred professional,native_ro_lock,78,2,0.015,0.29
+O1,Rebook my preferred professional,plumbing_electrical_carpentry,70,2,0.014,0.27
+O10,Professional quality and safety,ac_service_repair,114,42,0.471,2.55
+O10,Professional quality and safety,appliance_repair,98,29,0.379,2.06
 O10,Professional quality and safety,cleaning,171,55,0.368,2.0
 O10,Professional quality and safety,plumbing_electrical_carpentry,70,23,0.355,1.93
 O10,Professional quality and safety,womens_salon_spa,54,17,0.328,1.78
 O10,Professional quality and safety,instahelp,220,21,0.098,0.53
-O10,Professional quality and safety,multiple,54,5,0.085,0.46
+O10,Professional quality and safety,multiple,56,5,0.084,0.45
 O10,Professional quality and safety,native_ro_lock,78,2,0.022,0.12
 O7,Better booking and app experience,instahelp,220,40,0.173,1.58
 O7,Better booking and app experience,womens_salon_spa,54,6,0.1,0.92
 O7,Better booking and app experience,cleaning,171,17,0.099,0.9
 O7,Better booking and app experience,native_ro_lock,78,10,0.094,0.85
-O7,Better booking and app experience,multiple,54,3,0.091,0.83
-O7,Better booking and app experience,ac_service_repair,113,8,0.061,0.56
+O7,Better booking and app experience,multiple,56,3,0.089,0.81
 O7,Better booking and app experience,plumbing_electrical_carpentry,70,5,0.06,0.55
-O7,Better booking and app experience,appliance_repair,101,5,0.032,0.29
-O6,No surprise charges,appliance_repair,101,32,0.332,3.21
+O7,Better booking and app experience,ac_service_repair,114,8,0.06,0.55
+O7,Better booking and app experience,appliance_repair,98,5,0.032,0.3
+O6,No surprise charges,appliance_repair,98,30,0.333,3.21
 O6,No surprise charges,plumbing_electrical_carpentry,70,17,0.279,2.69
-O6,No surprise charges,ac_service_repair,113,15,0.163,1.57
+O6,No surprise charges,ac_service_repair,114,15,0.161,1.55
 O6,No surprise charges,native_ro_lock,78,6,0.081,0.78
-O6,No surprise charges,multiple,54,2,0.051,0.49
+O6,No surprise charges,multiple,56,4,0.068,0.66
 O6,No surprise charges,cleaning,171,5,0.032,0.31
 O6,No surprise charges,instahelp,220,4,0.025,0.24
 O6,No surprise charges,womens_salon_spa,54,1,0.008,0.08
-O1,Rebook my preferred professional,womens_salon_spa,54,13,0.214,4.83
-O1,Rebook my preferred professional,cleaning,171,17,0.086,1.94
-O1,Rebook my preferred professional,ac_service_repair,113,8,0.061,1.37
-O1,Rebook my preferred professional,instahelp,220,11,0.046,1.04
-O1,Rebook my preferred professional,appliance_repair,101,5,0.034,0.76
-O1,Rebook my preferred professional,multiple,54,2,0.028,0.63
-O1,Rebook my preferred professional,native_ro_lock,78,2,0.015,0.33
-O1,Rebook my preferred professional,plumbing_electrical_carpentry,70,2,0.014,0.31
 O9,InstaHelp experience,instahelp,220,153,0.671,8.16
-O9,InstaHelp experience,multiple,54,2,0.019,0.23
-O9,InstaHelp experience,appliance_repair,101,0,0.0,0.0
-O9,InstaHelp experience,ac_service_repair,113,0,0.0,0.0
+O9,InstaHelp experience,multiple,56,2,0.019,0.23
+O9,InstaHelp experience,appliance_repair,98,0,0.0,0.0
+O9,InstaHelp experience,ac_service_repair,114,0,0.0,0.0
 O9,InstaHelp experience,cleaning,171,0,0.0,0.0
 O9,InstaHelp experience,native_ro_lock,78,0,0.0,0.0
 O9,InstaHelp experience,plumbing_electrical_carpentry,70,0,0.0,0.0
 O9,InstaHelp experience,womens_salon_spa,54,0,0.0,0.0
 O8,Native product reliability and after-sales,native_ro_lock,78,48,0.701,19.71
-O8,Native product reliability and after-sales,ac_service_repair,113,0,0.0,0.0
+O8,Native product reliability and after-sales,ac_service_repair,114,0,0.0,0.0
 O8,Native product reliability and after-sales,cleaning,171,0,0.0,0.0
-O8,Native product reliability and after-sales,appliance_repair,101,0,0.0,0.0
+O8,Native product reliability and after-sales,appliance_repair,98,0,0.0,0.0
 O8,Native product reliability and after-sales,instahelp,220,0,0.0,0.0
-O8,Native product reliability and after-sales,multiple,54,0,0.0,0.0
+O8,Native product reliability and after-sales,multiple,56,0,0.0,0.0
 O8,Native product reliability and after-sales,plumbing_electrical_carpentry,70,0,0.0,0.0
 O8,Native product reliability and after-sales,womens_salon_spa,54,0,0.0,0.0
 O3,Make other services discoverable,plumbing_electrical_carpentry,70,4,0.072,4.88
-O3,Make other services discoverable,appliance_repair,101,3,0.032,2.18
+O3,Make other services discoverable,appliance_repair,98,3,0.033,2.23
 O3,Make other services discoverable,instahelp,220,7,0.028,1.88
-O3,Make other services discoverable,ac_service_repair,113,2,0.023,1.55
+O3,Make other services discoverable,ac_service_repair,114,2,0.022,1.53
 O3,Make other services discoverable,cleaning,171,1,0.005,0.34
-O3,Make other services discoverable,multiple,54,0,0.0,0.0
+O3,Make other services discoverable,multiple,56,0,0.0,0.0
 O3,Make other services discoverable,native_ro_lock,78,0,0.0,0.0
 O3,Make other services discoverable,womens_salon_spa,54,0,0.0,0.0
-O2,Remind me when the next service is due,multiple,54,1,0.035,10.86
+O2,Remind me when the next service is due,multiple,56,1,0.035,10.66
 O2,Remind me when the next service is due,instahelp,220,3,0.012,3.61
 O2,Remind me when the next service is due,cleaning,171,1,0.002,0.71
-O2,Remind me when the next service is due,appliance_repair,101,0,0.0,0.0
-O2,Remind me when the next service is due,ac_service_repair,113,0,0.0,0.0
+O2,Remind me when the next service is due,appliance_repair,98,0,0.0,0.0
+O2,Remind me when the next service is due,ac_service_repair,114,0,0.0,0.0
 O2,Remind me when the next service is due,native_ro_lock,78,0,0.0,0.0
 O2,Remind me when the next service is due,plumbing_electrical_carpentry,70,0,0.0,0.0
 O2,Remind me when the next service is due,womens_salon_spa,54,0,0.0,0.0
-O11,Overall price level,appliance_repair,101,13,0.11,1.57
+O11,Overall price level,appliance_repair,98,13,0.113,1.6
 O11,Overall price level,plumbing_electrical_carpentry,70,6,0.085,1.22
 O11,Overall price level,instahelp,220,16,0.065,0.93
-O11,Overall price level,multiple,54,3,0.054,0.77
+O11,Overall price level,multiple,56,3,0.053,0.76
 O11,Overall price level,womens_salon_spa,54,2,0.048,0.68
 O11,Overall price level,cleaning,171,7,0.042,0.6
 O11,Overall price level,native_ro_lock,78,1,0.019,0.27
-O11,Overall price level,ac_service_repair,113,2,0.015,0.22
+O11,Overall price level,ac_service_repair,114,2,0.015,0.21
