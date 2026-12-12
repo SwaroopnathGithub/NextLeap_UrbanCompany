@@ -27,6 +27,15 @@ st.markdown(
       .quote {{border-left: 4px solid {ACCENT}; padding: 6px 12px; margin: 8px 0; font-size: 1.02rem;}}
       .quote .who {{color: #666; font-size: 0.85rem;}}
       .ids {{color: #666; font-size: 0.85rem;}}
+      .nav {{display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+             padding: 10px 14px; border: 1px solid #d9e3e4; border-radius: 12px; background: #f4f8f8; margin-bottom: 8px;}}
+      .nav .brand {{font-weight: 600; color: {ACCENT};}}
+      .nav .links {{display: flex; flex-wrap: wrap; gap: 8px;}}
+      .nav a {{text-decoration: none; color: #fff !important; background: {ACCENT}; padding: 7px 14px;
+               border-radius: 8px; font-size: 0.95rem; font-weight: 600;}}
+      .nav a:hover {{opacity: 0.88;}}
+      .opt {{margin: 2px 0 10px 0;}}
+      .opt b {{color: #222;}}
     </style>
     """,
     unsafe_allow_html=True,
@@ -59,7 +68,6 @@ def counts(df: pd.DataFrame, col: str, multi: bool = False) -> pd.DataFrame:
 def hbar(t: pd.DataFrame, color: str = ACCENT, title: str = ""):
     if t.empty:
         return None
-    h = max(80, 34 * len(t))
     return (
         alt.Chart(t, title=title)
         .mark_bar(color=color, cornerRadiusEnd=4)
@@ -68,7 +76,8 @@ def hbar(t: pd.DataFrame, color: str = ACCENT, title: str = ""):
             y=alt.Y("option:N", sort="-x", title=None, axis=alt.Axis(labelLimit=320)),
             tooltip=["option", "count", "ids"],
         )
-        .properties(height=h)
+        .properties(height=alt.Step(30))
+        .configure_view(strokeWidth=0)
     )
 
 
@@ -88,7 +97,18 @@ happy = df[df["sat"] >= 4]
 happy_non = non[non["sat"] >= 4]
 
 # ---------- header ----------
-st.markdown("[← Discovery engine](https://nl-urbancompany-discovery.streamlit.app/) &nbsp;·&nbsp; [My trusted pros MVP →](https://ub-my-trusted-pros.streamlit.app/)")
+st.markdown(
+    f"""
+    <div class="nav">
+      <span class="brand">Urban Company · repeat-booking research</span>
+      <span class="links">
+        <a href="https://nl-urbancompany-discovery.streamlit.app/" target="_blank">🔍 Discovery engine</a>
+        <a href="https://ub-my-trusted-pros.streamlit.app/" target="_blank">📱 My trusted pros MVP</a>
+      </span>
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 st.title("User research survey: why happy customers don't book again")
 st.write(
     "A short screener survey of Urban Company customers, run to understand why people don't book again "
@@ -195,7 +215,8 @@ with tab_q:
             ch = hbar(t)
             if ch is not None:
                 left.altair_chart(ch, width="stretch")
-            right.markdown("\n".join(f"- **{r.option}: {r['count']}**  \n  <span class='ids'>{r.ids}</span>" for _, r in t.iterrows()), unsafe_allow_html=True)
+            right.markdown("".join(f"<div class='opt'><b>{r.option}: {r['count']}</b><br><span class='ids'>{r.ids}</span></div>" for _, r in t.iterrows()), unsafe_allow_html=True)
+            st.divider()
             qn += 1
     st.subheader("In your own words")
     st.markdown(f"**Q{qn}. In one line, why did you (or didn't you) book Urban Company again?** <span class='ids'>Free text · answered by {(df['why_text'] != '').sum()} of {len(df)}</span>", unsafe_allow_html=True)
