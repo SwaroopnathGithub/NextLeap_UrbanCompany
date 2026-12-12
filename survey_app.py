@@ -10,8 +10,8 @@ import pandas as pd
 import streamlit as st
 
 DATA = Path(__file__).parent / "data" / "survey" / "screener_responses.csv"
-ACCENT = "#0f5257"
-MUTED = "#9bb7b9"
+ACCENT = "#1f8a8a"  # mid teal: readable on light and dark themes
+MUTED = "#8fb8b8"
 WARM = "#c7743a"
 
 st.set_page_config(page_title="UC repeat-booking survey", page_icon="📋", layout="wide")
@@ -20,22 +20,22 @@ st.markdown(
     f"""
     <style>
       .block-container {{max-width: 1100px; padding-top: 2rem;}}
-      h1, h2, h3 {{color: {ACCENT};}}
-      .kpi {{border: 1px solid #d9e3e4; border-radius: 12px; padding: 14px 16px; height: 100%;}}
+      
+      .kpi {{border: 1px solid rgba(128,128,128,0.35); border-radius: 12px; padding: 14px 16px; height: 100%;}}
       .kpi .n {{font-size: 2rem; font-weight: 700; color: {ACCENT}; line-height: 1.1;}}
-      .kpi .l {{font-size: 0.95rem; color: #444;}}
+      .kpi .l {{font-size: 0.95rem; opacity: 0.85;}}
       .quote {{border-left: 4px solid {ACCENT}; padding: 6px 12px; margin: 8px 0; font-size: 1.02rem;}}
-      .quote .who {{color: #666; font-size: 0.85rem;}}
-      .ids {{color: #666; font-size: 0.85rem;}}
+      .quote .who {{opacity: 0.7; font-size: 0.85rem;}}
+      .ids {{opacity: 0.7; font-size: 0.85rem;}}
       .nav {{display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
-             padding: 10px 14px; border: 1px solid #d9e3e4; border-radius: 12px; background: #f4f8f8; margin-bottom: 8px;}}
+             padding: 10px 14px; border: 1px solid rgba(128,128,128,0.35); border-radius: 12px; background: rgba(31,138,138,0.08); margin-bottom: 8px;}}
       .nav .brand {{font-weight: 600; color: {ACCENT};}}
       .nav .links {{display: flex; flex-wrap: wrap; gap: 8px;}}
       .nav a {{text-decoration: none; color: #fff !important; background: {ACCENT}; padding: 7px 14px;
                border-radius: 8px; font-size: 0.95rem; font-weight: 600;}}
       .nav a:hover {{opacity: 0.88;}}
       .opt {{margin: 2px 0 10px 0;}}
-      .opt b {{color: #222;}}
+      
     </style>
     """,
     unsafe_allow_html=True,
