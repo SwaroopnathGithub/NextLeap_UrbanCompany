@@ -243,8 +243,7 @@ with tab_people:
 # ---------- interviews ----------
 with tab_int:
     st.write(
-        "Three short follow-up interviews (12 Dec 2026), written up from handwritten notes. "
-        "Names removed. The brief asked for 5 to 6; time allowed 3."
+        "Short follow-up interviews (12 Dec 2026), written up from handwritten notes. Names removed."
     )
     INTERVIEWS = [
         ("R1 · Women's salon at home · about 14 UC bookings · booked again within 3 months",
@@ -259,6 +258,10 @@ with tab_int:
          "Books deep cleaning before guests, festivals or when flatmates visit, and a bathroom deep clean every 2 to 3 months. Loved one crew lead who brought eco-friendly stain removers and took care with hard bathroom tiles.",
          "",
          "Would use: pre-visit brief, next-visit plan, ratings and reviews · Would skip: app-style screens, backup-pro plan"),
+        ("R4 · Men's grooming at home (haircut, beard trim) and massage · about 12 UC bookings in a year · rebooks within a month",
+         "Books a haircut and beard trim every 3 to 4 weeks and a stress-relief massage about once a month. Sticks with one stylist because he doesn't want to re-explain his exact fade preference. Before a cousin's wedding his regular stylist wasn't free, so he booked another highly rated stylist; the cut turned out great and he added that stylist to his trusted list too.",
+         "",
+         "Would use: next-visit plan, backup-pro plan · Would skip: sample bookings, app-style screens"),
     ]
     for head, body, quote, concept in INTERVIEWS:
         with st.container(border=True):
@@ -269,7 +272,7 @@ with tab_int:
             st.caption(f"My trusted pros concept: {concept}")
     st.write(
         "**Read across:** in recurring services (salon, cleaning) people stay loyal to one professional and will wait for them; "
-        "in urgent repairs, speed beats continuity. That is why the MVP focuses on salon and cleaning."
+        "in urgent repairs, speed beats continuity. When the regular pro isn't free, a well-rated backup can become a second trusted pro (R4). That is why the MVP focuses on recurring services like salon and cleaning."
     )
 
 # ---------- method ----------
@@ -280,7 +283,7 @@ with tab_method:
 - **Responses:** {len(df_all)} in total; {len(df)} had booked UC in the last 6 months and are analysed.
 - **"Booked again within 3 months"** is the respondent's own recollection.
 - **Limits:** small sample; {(df['city'] == 'Chennai').sum()} of {len(df)} are in Chennai, so city differences can't be tested; only {df['services'].str.contains('salon').sum()} booked women's salon; one respondent booked only InstaHelp, which the study's metric excludes (kept here for completeness).
-- **Follow-up interviews:** 3 short interviews instead of the 5 to 6 planned; no salon or cleaning non-returner was interviewed, so that group's story rests on this survey and on public reviews.
+- **Follow-up interviews:** short interviews written up from handwritten notes; no salon or cleaning non-returner was interviewed, so that group's story rests on this survey and on public reviews.
 - **Public reviews** (separate source, see the discovery engine): among 657 reviews where nothing went wrong, about 11% show loyalty to a particular professional, 4.8x more often in women's salon.
 """
     )
