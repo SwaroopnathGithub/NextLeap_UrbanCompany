@@ -262,6 +262,10 @@ with tab_int:
          "Books a haircut and beard trim every 3 to 4 weeks and a stress-relief massage about once a month. Sticks with one stylist because he doesn't want to re-explain his exact fade preference. Before a cousin's wedding his regular stylist wasn't free, so he booked another highly rated stylist; the cut turned out great and he added that stylist to his trusted list too.",
          "",
          "Would use: next-visit plan, backup-pro plan · Would skip: sample bookings, app-style screens"),
+        ("R5 · Home cleaning (full-home deep clean, kitchen) · 4 UC bookings in two years · did not book again within 3 months",
+         "Books a full-home deep clean when moving flats or handing keys back to a landlord, so bookings are 6 to 11 months apart. Satisfied: the team removed hard-water balcony stains and kitchen oil stains. For a last-minute move-out clean his regular person wasn't free, so he picked someone by ratings and availability. Nothing went wrong; the need simply comes up rarely.",
+         "",
+         "Would use: ratings and reviews, service passport, next-visit plan · Would skip: backup-pro plan, free time slots"),
     ]
     for head, body, quote, concept in INTERVIEWS:
         with st.container(border=True):
@@ -272,7 +276,7 @@ with tab_int:
             st.caption(f"My trusted pros concept: {concept}")
     st.write(
         "**Read across:** in recurring services (salon, cleaning) people stay loyal to one professional and will wait for them; "
-        "in urgent repairs, speed beats continuity. When the regular pro isn't free, a well-rated backup can become a second trusted pro (R4). That is why the MVP focuses on recurring services like salon and cleaning."
+        "in urgent repairs, speed beats continuity. When the regular pro isn't free, a well-rated backup can become a second trusted pro (R4). Non-returners here (R2, R5) were satisfied; their need simply came up months later. That is why the MVP focuses on recurring services like salon and cleaning."
     )
 
 # ---------- method ----------
@@ -283,7 +287,7 @@ with tab_method:
 - **Responses:** {len(df_all)} in total; {len(df)} had booked UC in the last 6 months and are analysed.
 - **"Booked again within 3 months"** is the respondent's own recollection.
 - **Limits:** small sample; {(df['city'] == 'Chennai').sum()} of {len(df)} are in Chennai, so city differences can't be tested; only {df['services'].str.contains('salon').sum()} booked women's salon; one respondent booked only InstaHelp, which the study's metric excludes (kept here for completeness).
-- **Follow-up interviews:** short interviews written up from handwritten notes; no salon or cleaning non-returner was interviewed, so that group's story rests on this survey and on public reviews.
+- **Follow-up interviews:** 5 short interviews with friends and contacts, written up from handwritten notes: 3 returners and 2 satisfied non-returners. No women's salon non-returner was interviewed, so that group's story rests on this survey and on public reviews.
 - **Public reviews** (separate source, see the discovery engine): among 657 reviews where nothing went wrong, about 11% show loyalty to a particular professional, 4.8x more often in women's salon.
 """
     )
